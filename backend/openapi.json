@@ -1,0 +1,3225 @@
+{
+  "components" : {
+    "schemas" : {
+      "AcceptTermsRequest" : {
+        "properties" : {
+          "acceptedDisclosureVersionIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "channel" : {
+            "enum" : [ "WEB", "MOBILE_WEB" ],
+            "type" : "string"
+          },
+          "marketingOptIn" : {
+            "type" : "boolean"
+          },
+          "termsAccepted" : {
+            "type" : "boolean"
+          },
+          "termsVersionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "acceptedDisclosureVersionIds", "channel", "marketingOptIn", "termsAccepted", "termsVersionId" ],
+        "type" : "object"
+      },
+      "AccountIdentifierResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "identifierStatus" : {
+            "enum" : [ "ISSUED", "REVOKED" ],
+            "type" : "string"
+          },
+          "identifierType" : {
+            "enum" : [ "SORT_CODE", "ACCOUNT_NUMBER" ],
+            "type" : "string"
+          },
+          "issuedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "maskedValue" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AccountResponse" : {
+        "properties" : {
+          "accountStatus" : {
+            "enum" : [ "OPEN" ],
+            "type" : "string"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "coreBankingReference" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "identifiers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AccountIdentifierResponse"
+            },
+            "type" : "array"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AddressInput" : {
+        "properties" : {
+          "addressLine1" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "addressLine2" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "countryCode" : {
+            "maxLength" : 2,
+            "minLength" : 2,
+            "type" : "string"
+          },
+          "isCurrent" : {
+            "type" : "boolean"
+          },
+          "postcode" : {
+            "maxLength" : 12,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "region" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "residentFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "residentTo" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "townCity" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "addressLine1", "countryCode", "isCurrent", "postcode", "residentFrom", "townCity" ],
+        "type" : "object"
+      },
+      "AgentRunResponse" : {
+        "properties" : {
+          "advisoryOnly" : {
+            "type" : "boolean"
+          },
+          "agentType" : {
+            "enum" : [ "SCREENING_TRIAGE", "REFERRAL_SUMMARY", "CUSTOMER_HELP" ],
+            "type" : "string"
+          },
+          "applicationEventId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "citedSource" : {
+            "type" : "string"
+          },
+          "completedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "inputReference" : {
+            "type" : "string"
+          },
+          "outputText" : {
+            "type" : "string"
+          },
+          "runStatus" : {
+            "enum" : [ "RUNNING", "COMPLETED", "FAILED" ],
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationDetailsResponse" : {
+        "properties" : {
+          "addresses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AddressInput"
+            },
+            "type" : "array"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "declarations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeclarationInput"
+            },
+            "type" : "array"
+          },
+          "eligibility" : {
+            "$ref" : "#/components/schemas/EligibilityOutcome"
+          },
+          "income" : {
+            "$ref" : "#/components/schemas/IncomeInput"
+          },
+          "personalDetails" : {
+            "$ref" : "#/components/schemas/PersonalDetailsInput"
+          },
+          "supportNeeds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VulnerabilityMarkerResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationResponse" : {
+        "properties" : {
+          "applicantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationReference" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastMeaningfulStage" : {
+            "enum" : [ "DISCOVER", "ELIGIBILITY", "IDENTITY", "SCREENING", "DECISION", "TERMS_FUNDING_OPENING" ],
+            "type" : "string"
+          },
+          "lastResumedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lifecycleState" : {
+            "enum" : [ "STARTED", "DETAILS_CAPTURED", "IDENTITY_PENDING", "SCREENING", "MANUAL_REVIEW", "APPROVED", "ACCOUNT_OPENED", "DECLINED", "ABANDONED" ],
+            "type" : "string"
+          },
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "terminalAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ApplicationStatusResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationReference" : {
+            "type" : "string"
+          },
+          "checksDelayed" : {
+            "type" : "boolean"
+          },
+          "checksProgress" : {
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVIEW" ],
+            "type" : "string"
+          },
+          "identityProgress" : {
+            "enum" : [ "NOT_STARTED", "IN_PROGRESS", "COMPLETED", "NEEDS_REVIEW" ],
+            "type" : "string"
+          },
+          "lastUpdatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lifecycleState" : {
+            "enum" : [ "STARTED", "DETAILS_CAPTURED", "IDENTITY_PENDING", "SCREENING", "MANUAL_REVIEW", "APPROVED", "ACCOUNT_OPENED", "DECLINED", "ABANDONED" ],
+            "type" : "string"
+          },
+          "referralOpen" : {
+            "type" : "boolean"
+          },
+          "replyBy" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "statusLabel" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AssignReferralRequest" : {
+        "properties" : {
+          "analystId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "assignmentReason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "caseVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "analystId", "caseVersion" ],
+        "type" : "object"
+      },
+      "BasicAccountOfferResponse" : {
+        "properties" : {
+          "basicProductId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "offerStatus" : {
+            "enum" : [ "OFFERED", "ACCEPTED", "DECLINED", "EXPIRED" ],
+            "type" : "string"
+          },
+          "offeredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "respondedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BiometricEnrollmentReferenceResponse" : {
+        "properties" : {
+          "applicantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "enrolmentStatus" : {
+            "enum" : [ "NOT_ENROLLED", "ENROLLED", "REVOKED" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "secureStoreReference" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ConsentEvidenceResponse" : {
+        "properties" : {
+          "acceptanceOutcome" : {
+            "enum" : [ "ACCEPTED", "NOT_ACCEPTED" ],
+            "type" : "string"
+          },
+          "acceptedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "disclosureVersionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "presentedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ConsentRecordResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "channel" : {
+            "enum" : [ "WEB", "MOBILE_WEB" ],
+            "type" : "string"
+          },
+          "consentedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evidence" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ConsentEvidenceResponse"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "marketingOptIn" : {
+            "type" : "boolean"
+          },
+          "termsAccepted" : {
+            "type" : "boolean"
+          },
+          "termsVersionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CopResultResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "matchClassification" : {
+            "enum" : [ "MATCH", "CLOSE_MATCH", "NO_MATCH", "NOT_CHECKED" ],
+            "type" : "string"
+          },
+          "payeeId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "resultStatus" : {
+            "enum" : [ "PENDING", "RECORDED", "UNAVAILABLE" ],
+            "type" : "string"
+          },
+          "returnedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CurrentTermsResponse" : {
+        "properties" : {
+          "disclosures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DisclosureRef"
+            },
+            "type" : "array"
+          },
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effectiveTo" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "termsArtifactReference" : {
+            "type" : "string"
+          },
+          "termsVersionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "versionNumber" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DecideReferralRequest" : {
+        "properties" : {
+          "caseVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "decisionEvidence" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "declineReasons" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeclineReasonInput"
+            },
+            "type" : "array"
+          },
+          "outcome" : {
+            "enum" : [ "APPROVED", "DECLINED", "REFERRED" ],
+            "type" : "string"
+          },
+          "vulnerabilityReviewId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "caseVersion", "outcome" ],
+        "type" : "object"
+      },
+      "DecideReferralResponse" : {
+        "properties" : {
+          "application" : {
+            "$ref" : "#/components/schemas/ApplicationResponse"
+          },
+          "case" : {
+            "$ref" : "#/components/schemas/ReferralCaseSummary"
+          },
+          "decision" : {
+            "$ref" : "#/components/schemas/DecisionResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "DecisionResponse" : {
+        "properties" : {
+          "analystId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "basicAccountOffer" : {
+            "$ref" : "#/components/schemas/BasicAccountOfferResponse"
+          },
+          "basicAccountOffered" : {
+            "type" : "boolean"
+          },
+          "decidedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "decisionSource" : {
+            "enum" : [ "ANALYST", "STATE_MACHINE" ],
+            "type" : "string"
+          },
+          "declineReasons" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeclineReasonResponse"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "outcome" : {
+            "enum" : [ "APPROVED", "DECLINED", "REFERRED" ],
+            "type" : "string"
+          },
+          "referralCaseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vulnerabilityReviewId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DeclarationInput" : {
+        "properties" : {
+          "declarationType" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "declarationVersion" : {
+            "maxLength" : 32,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "isAffirmed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "declarationType", "declarationVersion", "isAffirmed" ],
+        "type" : "object"
+      },
+      "DeclarationRequirement" : {
+        "properties" : {
+          "declarationType" : {
+            "type" : "string"
+          },
+          "declarationVersion" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DeclineReasonInput" : {
+        "properties" : {
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "reasonText" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DeclineReasonResponse" : {
+        "properties" : {
+          "displayOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reasonCode" : {
+            "type" : "string"
+          },
+          "reasonText" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DisclosureRef" : {
+        "properties" : {
+          "artifactReference" : {
+            "type" : "string"
+          },
+          "disclosureKind" : {
+            "enum" : [ "CONSUMER_DUTY", "PRODUCT_INFORMATION" ],
+            "type" : "string"
+          },
+          "disclosureVersionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "displayOrder" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "isRequired" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "versionLabel" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EligibilityAnswerInput" : {
+        "properties" : {
+          "answer" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "questionCode" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "answer", "questionCode" ],
+        "type" : "object"
+      },
+      "EligibilityOutcome" : {
+        "properties" : {
+          "assessedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "basicAccountEligible" : {
+            "type" : "boolean"
+          },
+          "isEligible" : {
+            "type" : "boolean"
+          },
+          "outcomeReasonCode" : {
+            "type" : "string"
+          },
+          "rulesetVersionLabel" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EligibilityQuestion" : {
+        "properties" : {
+          "answerType" : {
+            "type" : "string"
+          },
+          "choices" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "prompt" : {
+            "type" : "string"
+          },
+          "questionCode" : {
+            "type" : "string"
+          },
+          "required" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "EligibilityRequirementsResponse" : {
+        "properties" : {
+          "declarations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeclarationRequirement"
+            },
+            "type" : "array"
+          },
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EligibilityQuestion"
+            },
+            "type" : "array"
+          },
+          "rulesetVersionLabel" : {
+            "type" : "string"
+          },
+          "sourceOfFundsCategories" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "supportNeedCategories" : {
+            "items" : {
+              "enum" : [ "LARGE_PRINT", "EXTRA_DECISION_TIME", "NAMED_CONTACT", "OTHER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "FallbackDocumentResponse" : {
+        "properties" : {
+          "document" : {
+            "$ref" : "#/components/schemas/IdentityDocumentResponse"
+          },
+          "workItem" : {
+            "$ref" : "#/components/schemas/WorkItemReceipt"
+          }
+        },
+        "type" : "object"
+      },
+      "FundingSourceResponse" : {
+        "properties" : {
+          "amountMinor" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "confirmedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "currencyCode" : {
+            "type" : "string"
+          },
+          "fundingStatus" : {
+            "enum" : [ "SUPPLIED", "CONFIRMED", "FAILED" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "paymentReference" : {
+            "type" : "string"
+          },
+          "sourceType" : {
+            "enum" : [ "LINKED_PAYEE_TRANSFER" ],
+            "type" : "string"
+          },
+          "suppliedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "GateResultResponse" : {
+        "properties" : {
+          "gate" : {
+            "enum" : [ "IDENTITY_PASSED", "SANCTIONS_PASSED", "REFERRAL_RESOLVED", "CURRENT_TERMS_ACCEPTED", "ALL_DISCLOSURES_EVIDENCED", "COP_RECORDED_WHERE_LINKED" ],
+            "type" : "string"
+          },
+          "passed" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IdentityDocumentResponse" : {
+        "properties" : {
+          "captureReference" : {
+            "type" : "string"
+          },
+          "capturedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "documentType" : {
+            "enum" : [ "PASSPORT", "DRIVING_LICENCE" ],
+            "type" : "string"
+          },
+          "expiryDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "identityVerificationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "validationStatus" : {
+            "enum" : [ "RECEIVED", "ACCEPTED", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IdentityStatusResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationState" : {
+            "enum" : [ "STARTED", "DETAILS_CAPTURED", "IDENTITY_PENDING", "SCREENING", "MANUAL_REVIEW", "APPROVED", "ACCOUNT_OPENED", "DECLINED", "ABANDONED" ],
+            "type" : "string"
+          },
+          "biometric" : {
+            "$ref" : "#/components/schemas/BiometricEnrollmentReferenceResponse"
+          },
+          "documents" : {
+            "items" : {
+              "$ref" : "#/components/schemas/IdentityDocumentResponse"
+            },
+            "type" : "array"
+          },
+          "verification" : {
+            "$ref" : "#/components/schemas/IdentityVerificationResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "IdentityVerificationResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "failureClassification" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "method" : {
+            "enum" : [ "DIGITAL", "DOCUMENT" ],
+            "type" : "string"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "verificationResult" : {
+            "enum" : [ "PENDING", "PASSED", "FAILED", "UNAVAILABLE" ],
+            "type" : "string"
+          },
+          "verifiedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IncomeInput" : {
+        "properties" : {
+          "annualIncomeMinor" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "currencyCode" : {
+            "maxLength" : 3,
+            "minLength" : 3,
+            "type" : "string"
+          },
+          "openBankingConsentReference" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sourceOfFundsCategory" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sourceOfFundsText" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "annualIncomeMinor", "currencyCode", "sourceOfFundsCategory" ],
+        "type" : "object"
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "loginName" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "loginName", "password" ],
+        "type" : "object"
+      },
+      "LoginResponse" : {
+        "properties" : {
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "principal" : {
+            "$ref" : "#/components/schemas/PrincipalResponse"
+          },
+          "token" : {
+            "type" : "string"
+          },
+          "tokenType" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "OpeningReadinessResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "gates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GateResultResponse"
+            },
+            "type" : "array"
+          },
+          "lifecycleState" : {
+            "enum" : [ "STARTED", "DETAILS_CAPTURED", "IDENTITY_PENDING", "SCREENING", "MANUAL_REVIEW", "APPROVED", "ACCOUNT_OPENED", "DECLINED", "ABANDONED" ],
+            "type" : "string"
+          },
+          "openingAllowed" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseApplicationResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ApplicationResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseDecisionResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DecisionResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponsePayeeResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PayeeResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseProductResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProductResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PageResponseReferralCaseSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReferralCaseSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalCount" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PayeeResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "copResult" : {
+            "$ref" : "#/components/schemas/CopResultResponse"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "linked" : {
+            "type" : "boolean"
+          },
+          "linkedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "maskedAccountValue" : {
+            "type" : "string"
+          },
+          "payeeName" : {
+            "type" : "string"
+          },
+          "payeeStatus" : {
+            "enum" : [ "SUPPLIED", "CHECKED", "LINKED", "REJECTED" ],
+            "type" : "string"
+          },
+          "suppliedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PersonalDetailsInput" : {
+        "properties" : {
+          "dateOfBirth" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "familyName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "givenName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "preferredName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "dateOfBirth", "familyName", "givenName", "phone" ],
+        "type" : "object"
+      },
+      "PrincipalResponse" : {
+        "properties" : {
+          "analystId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "loginName" : {
+            "type" : "string"
+          },
+          "principalType" : {
+            "type" : "string"
+          },
+          "roles" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ProductResponse" : {
+        "properties" : {
+          "accessTermsText" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "effectiveFrom" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "effectiveTo" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "isActive" : {
+            "type" : "boolean"
+          },
+          "productCode" : {
+            "type" : "string"
+          },
+          "productType" : {
+            "enum" : [ "CURRENT", "SAVINGS", "BASIC_BANK" ],
+            "type" : "string"
+          },
+          "rateBasisPoints" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rateDescription" : {
+            "type" : "string"
+          },
+          "summaryText" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RecordBiometricEnrolmentRequest" : {
+        "properties" : {
+          "enrolmentStatus" : {
+            "enum" : [ "NOT_ENROLLED", "ENROLLED", "REVOKED" ],
+            "type" : "string"
+          },
+          "secureStoreReference" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "enrolmentStatus" ],
+        "type" : "object"
+      },
+      "RecordSupportNeedRequest" : {
+        "properties" : {
+          "consented" : {
+            "type" : "boolean"
+          },
+          "supportNeedCategory" : {
+            "enum" : [ "LARGE_PRINT", "EXTRA_DECISION_TIME", "NAMED_CONTACT", "OTHER" ],
+            "type" : "string"
+          },
+          "supportNeedNote" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "consented", "supportNeedCategory" ],
+        "type" : "object"
+      },
+      "RecordVulnerabilityReviewRequest" : {
+        "properties" : {
+          "reviewNote" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "reviewOutcome" : {
+            "enum" : [ "NO_BARRIER_TO_DECISION", "ACCOMMODATION_REQUIRED", "ESCALATED" ],
+            "type" : "string"
+          },
+          "vulnerabilityMarkerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reviewOutcome", "vulnerabilityMarkerId" ],
+        "type" : "object"
+      },
+      "ReferralAssignmentResponse" : {
+        "properties" : {
+          "analystDisplayName" : {
+            "type" : "string"
+          },
+          "analystId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "assignedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "assignedBy" : {
+            "type" : "string"
+          },
+          "assignmentReason" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "unassignedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ReferralCaseDetailResponse" : {
+        "properties" : {
+          "application" : {
+            "$ref" : "#/components/schemas/ApplicationResponse"
+          },
+          "assignments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ReferralAssignmentResponse"
+            },
+            "type" : "array"
+          },
+          "case" : {
+            "$ref" : "#/components/schemas/ReferralCaseSummary"
+          },
+          "caseManagementReference" : {
+            "type" : "string"
+          },
+          "decisions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DecisionResponse"
+            },
+            "type" : "array"
+          },
+          "eligibility" : {
+            "$ref" : "#/components/schemas/EligibilityOutcome"
+          },
+          "identity" : {
+            "$ref" : "#/components/schemas/IdentityVerificationResponse"
+          },
+          "screening" : {
+            "$ref" : "#/components/schemas/ScreeningEvidenceResponse"
+          },
+          "supportNeeds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VulnerabilityMarkerResponse"
+            },
+            "type" : "array"
+          },
+          "vulnerabilityReviews" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VulnerabilityReviewResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ReferralCaseSummary" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "caseReference" : {
+            "type" : "string"
+          },
+          "caseStatus" : {
+            "enum" : [ "OPEN", "ASSIGNED", "UNDER_REVIEW", "DECIDED", "CLOSED" ],
+            "type" : "string"
+          },
+          "consentedVulnerabilityMarker" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "currentAnalystId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "decisionTargetAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "trigger" : {
+            "enum" : [ "FAILED_IDENTITY", "PEP", "HIGH_RISK", "VULNERABILITY_REVIEW" ],
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RegistrationInput" : {
+        "properties" : {
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "familyName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "givenName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 128,
+            "minLength" : 12,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "familyName", "givenName", "password" ],
+        "type" : "object"
+      },
+      "RequestAccountOpeningRequest" : {
+        "properties" : {
+          "applicationVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "applicationVersion" ],
+        "type" : "object"
+      },
+      "ResumeApplicationRequest" : {
+        "properties" : {
+          "resumptionToken" : {
+            "maxLength" : 200,
+            "minLength" : 16,
+            "type" : "string"
+          }
+        },
+        "required" : [ "resumptionToken" ],
+        "type" : "object"
+      },
+      "RiskAssessmentResponse" : {
+        "properties" : {
+          "assessedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "requiresEdd" : {
+            "type" : "boolean"
+          },
+          "riskRating" : {
+            "enum" : [ "LOW", "MEDIUM", "HIGH" ],
+            "type" : "string"
+          },
+          "riskScore" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RunAdvisoryAgentRequest" : {
+        "properties" : {
+          "agentType" : {
+            "enum" : [ "SCREENING_TRIAGE", "REFERRAL_SUMMARY", "CUSTOMER_HELP" ],
+            "type" : "string"
+          },
+          "caseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "question" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "agentType" ],
+        "type" : "object"
+      },
+      "SaveDetailsRequest" : {
+        "properties" : {
+          "addresses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AddressInput"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "applicationVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "declarations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeclarationInput"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "eligibilityAnswers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EligibilityAnswerInput"
+            },
+            "type" : "array"
+          },
+          "income" : {
+            "$ref" : "#/components/schemas/IncomeInput"
+          },
+          "personalDetails" : {
+            "$ref" : "#/components/schemas/PersonalDetailsInput"
+          }
+        },
+        "required" : [ "addresses", "declarations", "eligibilityAnswers", "income", "personalDetails" ],
+        "type" : "object"
+      },
+      "SaveDetailsResponse" : {
+        "properties" : {
+          "application" : {
+            "$ref" : "#/components/schemas/ApplicationResponse"
+          },
+          "eligibility" : {
+            "$ref" : "#/components/schemas/EligibilityOutcome"
+          }
+        },
+        "type" : "object"
+      },
+      "ScreeningEvidenceResponse" : {
+        "properties" : {
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ScreeningResultResponse"
+            },
+            "type" : "array"
+          },
+          "risk" : {
+            "$ref" : "#/components/schemas/RiskAssessmentResponse"
+          },
+          "screeningCompletedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ScreeningResultResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "matchOutcome" : {
+            "enum" : [ "CLEAR", "POTENTIAL_MATCH", "MATCH", "UNAVAILABLE" ],
+            "type" : "string"
+          },
+          "providerReference" : {
+            "type" : "string"
+          },
+          "resultStatus" : {
+            "enum" : [ "COMPLETED", "FAILED" ],
+            "type" : "string"
+          },
+          "screenedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "screeningType" : {
+            "enum" : [ "SANCTIONS", "PEP", "ADVERSE_MEDIA" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SetPasscodeRequest" : {
+        "properties" : {
+          "passcode" : {
+            "maxLength" : 12,
+            "minLength" : 6,
+            "type" : "string"
+          }
+        },
+        "required" : [ "passcode" ],
+        "type" : "object"
+      },
+      "StartApplicationRequest" : {
+        "properties" : {
+          "productId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "registration" : {
+            "$ref" : "#/components/schemas/RegistrationInput"
+          }
+        },
+        "required" : [ "productId" ],
+        "type" : "object"
+      },
+      "StartApplicationResponse" : {
+        "properties" : {
+          "application" : {
+            "$ref" : "#/components/schemas/ApplicationResponse"
+          },
+          "restored" : {
+            "type" : "boolean"
+          },
+          "resumptionToken" : {
+            "type" : "string"
+          },
+          "resumptionTokenExpiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "session" : {
+            "$ref" : "#/components/schemas/LoginResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "SubmitFallbackDocumentRequest" : {
+        "properties" : {
+          "captureReference" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "documentType" : {
+            "enum" : [ "PASSPORT", "DRIVING_LICENCE" ],
+            "type" : "string"
+          },
+          "expiryDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "documentType", "expiryDate" ],
+        "type" : "object"
+      },
+      "SubmitFundingRequest" : {
+        "properties" : {
+          "amountMinor" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "currencyCode" : {
+            "maxLength" : 3,
+            "minLength" : 3,
+            "type" : "string"
+          },
+          "paymentReference" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "amountMinor", "currencyCode" ],
+        "type" : "object"
+      },
+      "SubmitPayeeRequest" : {
+        "properties" : {
+          "accountValue" : {
+            "maxLength" : 34,
+            "minLength" : 6,
+            "type" : "string"
+          },
+          "payeeName" : {
+            "maxLength" : 140,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "accountValue", "payeeName" ],
+        "type" : "object"
+      },
+      "SubmitPayeeResponse" : {
+        "properties" : {
+          "linked" : {
+            "type" : "boolean"
+          },
+          "payee" : {
+            "$ref" : "#/components/schemas/PayeeResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "VerifyPasscodeRequest" : {
+        "properties" : {
+          "passcode" : {
+            "maxLength" : 12,
+            "minLength" : 6,
+            "type" : "string"
+          }
+        },
+        "required" : [ "passcode" ],
+        "type" : "object"
+      },
+      "VulnerabilityMarkerResponse" : {
+        "properties" : {
+          "applicantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "consented" : {
+            "type" : "boolean"
+          },
+          "consentedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "revokedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "supportNeedCategory" : {
+            "enum" : [ "LARGE_PRINT", "EXTRA_DECISION_TIME", "NAMED_CONTACT", "OTHER" ],
+            "type" : "string"
+          },
+          "supportNeedNote" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "VulnerabilityReviewResponse" : {
+        "properties" : {
+          "analystId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "referralCaseId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reviewNote" : {
+            "type" : "string"
+          },
+          "reviewOutcome" : {
+            "enum" : [ "NO_BARRIER_TO_DECISION", "ACCOMMODATION_REQUIRED", "ESCALATED" ],
+            "type" : "string"
+          },
+          "reviewedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "vulnerabilityMarkerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkItemReceipt" : {
+        "properties" : {
+          "acceptedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "applicationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "applicationState" : {
+            "enum" : [ "STARTED", "DETAILS_CAPTURED", "IDENTITY_PENDING", "SCREENING", "MANUAL_REVIEW", "APPROVED", "ACCOUNT_OPENED", "DECLINED", "ABANDONED" ],
+            "type" : "string"
+          },
+          "correlationId" : {
+            "type" : "string"
+          },
+          "workItemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "workStatus" : {
+            "enum" : [ "PENDING", "CLAIMED", "RETRY_WAIT", "COMPLETED", "FAILED" ],
+            "type" : "string"
+          },
+          "workType" : {
+            "enum" : [ "IDENTITY_CHECK", "SCREENING_RUN", "CASE_SYNC", "ACCOUNT_OPEN", "EVENT_PUBLISH" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Digital current account and savings onboarding. Errors are RFC 9457 problem+json.",
+    "title" : "Onboarding backend API",
+    "version" : "v1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/v1/accounts/{accountId}" : {
+      "get" : {
+        "operationId" : "getAccount",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/v1/applicants/{applicantId}/biometric-enrolment" : {
+      "put" : {
+        "operationId" : "recordBiometricEnrolment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordBiometricEnrolmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BiometricEnrollmentReferenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "identity-controller" ]
+      }
+    },
+    "/api/v1/applications" : {
+      "get" : {
+        "operationId" : "listApplications",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "lifecycleState",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "STARTED", "DETAILS_CAPTURED", "IDENTITY_PENDING", "SCREENING", "MANUAL_REVIEW", "APPROVED", "ACCOUNT_OPENED", "DECLINED", "ABANDONED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseApplicationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "application-controller" ]
+      },
+      "post" : {
+        "operationId" : "startApplication",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartApplicationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartApplicationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/api/v1/applications/resume" : {
+      "post" : {
+        "operationId" : "resumeApplication",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResumeApplicationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartApplicationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}" : {
+      "get" : {
+        "operationId" : "getApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApplicationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/account" : {
+      "get" : {
+        "operationId" : "getAccountForApplication",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/account-opening" : {
+      "post" : {
+        "operationId" : "requestAccountOpening",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestAccountOpeningRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkItemReceipt"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/agent-runs" : {
+      "post" : {
+        "operationId" : "runAdvisoryAgent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RunAdvisoryAgentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentRunResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "agent-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/consents" : {
+      "post" : {
+        "operationId" : "acceptTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptTermsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConsentRecordResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "terms-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/details" : {
+      "get" : {
+        "operationId" : "getApplicationDetails",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApplicationDetailsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "application-controller" ]
+      },
+      "put" : {
+        "operationId" : "saveDetails",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveDetailsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SaveDetailsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/funding" : {
+      "post" : {
+        "operationId" : "submitFunding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitFundingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FundingSourceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payee-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/identity" : {
+      "get" : {
+        "operationId" : "getIdentityStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdentityStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "identity-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/identity-checks" : {
+      "post" : {
+        "operationId" : "startIdentityCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkItemReceipt"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "identity-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/identity-documents" : {
+      "post" : {
+        "operationId" : "submitFallbackDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitFallbackDocumentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FallbackDocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "identity-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/opening-readiness" : {
+      "get" : {
+        "operationId" : "getOpeningReadiness",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OpeningReadinessResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/payees" : {
+      "get" : {
+        "operationId" : "listPayees",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePayeeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payee-controller" ]
+      },
+      "post" : {
+        "operationId" : "submitPayee",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitPayeeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmitPayeeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "payee-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/screening" : {
+      "get" : {
+        "operationId" : "getScreeningEvidence",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScreeningEvidenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "status-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/status" : {
+      "get" : {
+        "operationId" : "getApplicationStatus",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApplicationStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "status-controller" ]
+      }
+    },
+    "/api/v1/applications/{applicationId}/support-needs" : {
+      "post" : {
+        "operationId" : "recordSupportNeed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "applicationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordSupportNeedRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VulnerabilityMarkerResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "application-controller" ]
+      }
+    },
+    "/api/v1/auth/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/v1/auth/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrincipalResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/v1/auth/passcode" : {
+      "put" : {
+        "operationId" : "setPasscode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetPasscodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "identity-controller" ]
+      }
+    },
+    "/api/v1/auth/passcode/verify" : {
+      "post" : {
+        "operationId" : "verifyPasscode",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VerifyPasscodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "identity-controller" ]
+      }
+    },
+    "/api/v1/decisions" : {
+      "get" : {
+        "operationId" : "listDecisions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "applicationId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseDecisionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "decision-controller" ]
+      }
+    },
+    "/api/v1/decisions/{decisionId}" : {
+      "get" : {
+        "operationId" : "getDecision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "decisionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DecisionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "decision-controller" ]
+      }
+    },
+    "/api/v1/products" : {
+      "get" : {
+        "operationId" : "listProducts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "productType",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "CURRENT", "SAVINGS", "BASIC_BANK" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseProductResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "product-controller" ]
+      }
+    },
+    "/api/v1/products/{productId}" : {
+      "get" : {
+        "operationId" : "getProduct",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "product-controller" ]
+      }
+    },
+    "/api/v1/products/{productId}/current-terms" : {
+      "get" : {
+        "operationId" : "getCurrentTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CurrentTermsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "terms-controller" ]
+      }
+    },
+    "/api/v1/products/{productId}/eligibility-requirements" : {
+      "get" : {
+        "operationId" : "getEligibilityRequirements",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "productId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EligibilityRequirementsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "product-controller" ]
+      }
+    },
+    "/api/v1/referrals" : {
+      "get" : {
+        "operationId" : "listReferralCases",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "OPEN", "ASSIGNED", "UNDER_REVIEW", "DECIDED", "CLOSED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "trigger",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "FAILED_IDENTITY", "PEP", "HIGH_RISK", "VULNERABILITY_REVIEW" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "assignedToMe",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseReferralCaseSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "referral-controller" ]
+      }
+    },
+    "/api/v1/referrals/{caseId}" : {
+      "get" : {
+        "operationId" : "getReferralCase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralCaseDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "referral-controller" ]
+      }
+    },
+    "/api/v1/referrals/{caseId}/assignments" : {
+      "post" : {
+        "operationId" : "assignReferralCase",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignReferralRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReferralCaseDetailResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "referral-controller" ]
+      }
+    },
+    "/api/v1/referrals/{caseId}/decisions" : {
+      "post" : {
+        "operationId" : "decideReferral",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DecideReferralRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DecideReferralResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "decision-controller" ]
+      }
+    },
+    "/api/v1/referrals/{caseId}/vulnerability-reviews" : {
+      "post" : {
+        "operationId" : "recordVulnerabilityReview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "caseId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordVulnerabilityReviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VulnerabilityReviewResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "referral-controller" ]
+      }
+    }
+  },
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}

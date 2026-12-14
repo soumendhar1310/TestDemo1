@@ -1,0 +1,175 @@
+databaseChangeLog:
+  # requirement: FR-001, FR-002, FR-003 (the person applying; owns applications; may not yet be a customer)
+  - changeSet:
+      id: 0002-applicant
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: applicant
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: given_name, type: varchar(100) }
+              - column: { name: family_name, type: varchar(100) }
+              - column: { name: preferred_name, type: varchar(100) }
+              - column: { name: date_of_birth, type: "${date.type}" }
+              - column: { name: email, type: varchar(254), constraints: { unique: true, uniqueConstraintName: uq_applicant_email } }
+              - column: { name: phone, type: varchar(40) }
+              - column: { name: created_by, type: varchar(64) }
+              - column: { name: updated_by, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+
+  # requirement: FR-002 (address and address history for eligibility and identity controls)
+  - changeSet:
+      id: 0002-address-history
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: address_history
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: applicant_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_address_applicant, references: applicant(id) } }
+              - column: { name: address_line_1, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: address_line_2, type: varchar(120) }
+              - column: { name: town_city, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: region, type: varchar(80) }
+              - column: { name: postcode, type: varchar(12), constraints: { nullable: false } }
+              - column: { name: country_code, type: varchar(2), constraints: { nullable: false } }
+              - column: { name: resident_from, type: "${date.type}", constraints: { nullable: false } }
+              - column: { name: resident_to, type: "${date.type}" }
+              - column: { name: is_current, type: boolean, constraints: { nullable: false } }
+              - column: { name: validated, type: boolean, constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: address_history, indexName: ix_address_applicant_current, columns: [ { column: { name: applicant_id } }, { column: { name: is_current } } ] }
+
+  # requirement: FR-005 (the onboarding analyst who reviews referral cases and records outcomes)
+  - changeSet:
+      id: 0002-onboarding-analyst
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: onboarding_analyst
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: staff_subject_reference, type: varchar(120), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_analyst_staff_subject } }
+              - column: { name: display_name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: is_active, type: boolean, constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+
+  # requirement: FR-005 (role granting access to the referral queue and decisions; natural key is the role name)
+  - changeSet:
+      id: 0002-onboarding-role
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: onboarding_role
+            columns:
+              - column: { name: role_name, type: varchar(60), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: description, type: varchar(300), constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+
+  # requirement: FR-005 (auditable assignment of the analyst role; authorisation is enforced in backend services)
+  - changeSet:
+      id: 0002-analyst-role-assignment
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: analyst_role_assignment
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: analyst_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ara_analyst, references: onboarding_analyst(id) } }
+              - column: { name: role_name, type: varchar(60), constraints: { nullable: false, foreignKeyName: fk_ara_role, references: onboarding_role(role_name) } }
+              - column: { name: effective_from, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: effective_to, type: "${timestamp.type}" }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: analyst_role_assignment, indexName: uq_ara_analyst_role_from, unique: true, columns: [ { column: { name: analyst_id } }, { column: { name: role_name } }, { column: { name: effective_from } } ] }
+        - createIndex: { tableName: analyst_role_assignment, indexName: ix_ara_role, columns: [ { column: { name: role_name } } ] }
+
+  # requirement: FR-003 (sign-in and passcode credentials; bcrypt hashes only, never plaintext)
+  - changeSet:
+      id: 0002-user-credential
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: user_credential
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: login_name, type: varchar(254), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_uc_login_name } }
+              - column: { name: principal_type, type: varchar(10), constraints: { nullable: false, checkConstraint: "principal_type in ('APPLICANT','ANALYST') and ((principal_type = 'APPLICANT' and applicant_id is not null and analyst_id is null) or (principal_type = 'ANALYST' and analyst_id is not null and applicant_id is null))" } }
+              - column: { name: applicant_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_uc_applicant, references: applicant(id) } }
+              - column: { name: analyst_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_uc_analyst, references: onboarding_analyst(id) } }
+              - column: { name: password_hash, type: varchar(100), constraints: { nullable: false, checkConstraint: "length(password_hash) >= 60 and password_hash like '$2%'" } }
+              - column: { name: passcode_hash, type: varchar(100), constraints: { checkConstraint: "passcode_hash is null or (length(passcode_hash) >= 60 and passcode_hash like '$2%')" } }
+              - column: { name: passcode_set_at, type: "${timestamp.type}" }
+              - column: { name: credential_status, type: varchar(10), constraints: { nullable: false, checkConstraint: "credential_status in ('ACTIVE','LOCKED','DISABLED')" } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: user_credential, indexName: ix_uc_applicant, columns: [ { column: { name: applicant_id } } ] }
+        - createIndex: { tableName: user_credential, indexName: ix_uc_analyst, columns: [ { column: { name: analyst_id } } ] }
+
+  # requirement: FR-003 (revocable session row backing a signed JWT; stores the token hash only)
+  - changeSet:
+      id: 0002-session
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: session
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: user_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_session_user, references: user_credential(id) } }
+              - column: { name: token_hash, type: varchar(64), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_session_token_hash, checkConstraint: "length(token_hash) = 64" } }
+              - column: { name: issued_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: expires_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: last_activity_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: revoked_at, type: "${timestamp.type}" }
+              - column: { name: client_address, type: varchar(64) }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: session, indexName: ix_session_user, columns: [ { column: { name: user_id } } ] }
+        - createIndex: { tableName: session, indexName: ix_session_expiry, columns: [ { column: { name: expires_at } }, { column: { name: revoked_at } } ] }
+
+  # requirement: FR-003 (append-only login attempt log supporting rate limiting by client address and username)
+  - changeSet:
+      id: 0002-login-attempt
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: login_attempt
+            columns:
+              - column: { name: id, type: "${autoinc.type}", autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: login_name, type: varchar(254), constraints: { nullable: false } }
+              - column: { name: client_address, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: attempted_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: outcome, type: varchar(12), constraints: { nullable: false, checkConstraint: "outcome in ('SUCCESS','FAILURE','RATE_LIMITED')" } }
+              - column: { name: correlation_id, type: varchar(64) }
+        - createIndex: { tableName: login_attempt, indexName: ix_la_login_time, columns: [ { column: { name: login_name } }, { column: { name: attempted_at } } ] }
+        - createIndex: { tableName: login_attempt, indexName: ix_la_address_time, columns: [ { column: { name: client_address } }, { column: { name: attempted_at } } ] }
+
+  # requirement: FR-003 (biometric enrolment status and secure-store reference; no biometric template is stored here)
+  - changeSet:
+      id: 0002-biometric-enrollment-reference
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: biometric_enrollment_reference
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: applicant_id, type: "${uuid.type}", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_ber_applicant, foreignKeyName: fk_ber_applicant, references: applicant(id) } }
+              - column: { name: enrolment_status, type: varchar(12), constraints: { nullable: false, checkConstraint: "enrolment_status in ('NOT_ENROLLED','ENROLLED','REVOKED')" } }
+              - column: { name: secure_store_reference, type: varchar(200) }
+              - column: { name: recorded_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }

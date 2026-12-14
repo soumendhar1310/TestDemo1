@@ -1,0 +1,58 @@
+databaseChangeLog:
+  # requirement: FR-001, FR-002, FR-003, FR-005, FR-006 (replay protection for retriable writes: start, resume, decide, accept terms, open account)
+  - changeSet:
+      id: 0008-idempotency-record
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: idempotency_record
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: idempotency_key, type: varchar(100), constraints: { nullable: false } }
+              - column: { name: operation_name, type: varchar(60), constraints: { nullable: false } }
+              - column: { name: principal_reference, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: request_hash, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_ir_application, references: application(id) } }
+              - column: { name: record_state, type: varchar(12), constraints: { nullable: false, checkConstraint: "record_state in ('IN_PROGRESS','COMPLETED')" } }
+              - column: { name: response_status, type: integer }
+              - column: { name: response_reference, type: varchar(200) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: expires_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: idempotency_record, indexName: uq_ir_key, unique: true, columns: [ { column: { name: operation_name } }, { column: { name: principal_reference } }, { column: { name: idempotency_key } } ] }
+        - createIndex: { tableName: idempotency_record, indexName: ix_ir_application, columns: [ { column: { name: application_id } } ] }
+        - createIndex: { tableName: idempotency_record, indexName: ix_ir_expiry, columns: [ { column: { name: expires_at } } ] }
+
+  # requirement: FR-003, FR-004, FR-005, FR-006 (outbox and work queue; work types IDENTITY_CHECK, SCREENING_RUN, CASE_SYNC, ACCOUNT_OPEN, EVENT_PUBLISH; claimed by optimistic version update)
+  - changeSet:
+      id: 0008-work-item
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: work_item
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: work_type, type: varchar(16), constraints: { nullable: false, checkConstraint: "work_type in ('IDENTITY_CHECK','SCREENING_RUN','CASE_SYNC','ACCOUNT_OPEN','EVENT_PUBLISH') and (work_type <> 'EVENT_PUBLISH' or application_event_id is not null) and (work_type <> 'CASE_SYNC' or referral_case_id is not null)" } }
+              - column: { name: work_status, type: varchar(12), constraints: { nullable: false, checkConstraint: "work_status in ('PENDING','CLAIMED','RETRY_WAIT','COMPLETED','FAILED')" } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_wi_application, references: application(id) } }
+              - column: { name: referral_case_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_wi_case, references: referral_case(id) } }
+              - column: { name: application_event_id, type: bigint, constraints: { foreignKeyName: fk_wi_event, references: application_event(id) } }
+              - column: { name: idempotency_key, type: varchar(100), constraints: { nullable: false } }
+              - column: { name: attempt_count, type: integer, constraints: { nullable: false, checkConstraint: "attempt_count >= 0 and max_attempts >= 1 and attempt_count <= max_attempts" } }
+              - column: { name: max_attempts, type: integer, constraints: { nullable: false } }
+              - column: { name: next_attempt_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: claimed_by, type: varchar(64) }
+              - column: { name: claimed_at, type: "${timestamp.type}" }
+              - column: { name: completed_at, type: "${timestamp.type}" }
+              - column: { name: last_error_code, type: varchar(60) }
+              - column: { name: payload_reference, type: varchar(300) }
+              - column: { name: correlation_id, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: work_item, indexName: uq_wi_idempotency, unique: true, columns: [ { column: { name: work_type } }, { column: { name: idempotency_key } } ] }
+        - createIndex: { tableName: work_item, indexName: ix_wi_due, columns: [ { column: { name: work_status } }, { column: { name: next_attempt_at } } ] }
+        - createIndex: { tableName: work_item, indexName: ix_wi_application, columns: [ { column: { name: application_id } }, { column: { name: work_type } } ] }
+        - createIndex: { tableName: work_item, indexName: ix_wi_case, columns: [ { column: { name: referral_case_id } } ] }
+        - createIndex: { tableName: work_item, indexName: ix_wi_event, columns: [ { column: { name: application_event_id } } ] }

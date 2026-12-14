@@ -1,0 +1,77 @@
+enum DisclosureKind {
+  CONSUMER_DUTY
+  PRODUCT_INFORMATION
+}
+
+enum ConsentChannel {
+  WEB
+  MOBILE_WEB
+}
+
+enum AcceptanceOutcome {
+  ACCEPTED
+  NOT_ACCEPTED
+}
+
+type DisclosureRef {
+  disclosureVersionId: ID!
+  disclosureKind: DisclosureKind!
+  title: String!
+  versionLabel: String!
+  displayOrder: Int!
+  isRequired: Boolean!
+  artifactReference: String!
+}
+
+type CurrentTerms {
+  termsVersionId: ID!
+  productId: ID!
+  versionNumber: String!
+  effectiveFrom: String!
+  effectiveTo: String
+  termsArtifactReference: String!
+  disclosures: [DisclosureRef!]!
+}
+
+type ConsentEvidence {
+  id: ID!
+  disclosureVersionId: ID!
+  presentedAt: DateTime!
+  acceptedAt: DateTime
+  acceptanceOutcome: AcceptanceOutcome!
+}
+
+type ConsentRecord {
+  id: ID!
+  applicationId: ID!
+  termsVersionId: ID!
+  consentedAt: DateTime!
+  termsAccepted: Boolean!
+  marketingOptIn: Boolean!
+  channel: ConsentChannel
+  evidence: [ConsentEvidence!]!
+}
+
+input AcceptTermsInput {
+  applicationId: ID!
+  termsVersionId: ID!
+  termsAccepted: Boolean!
+  acceptedDisclosureVersionIds: [ID!]!
+  """A separate preference. It never gates opening."""
+  marketingOptIn: Boolean!
+  channel: ConsentChannel!
+  idempotencyKey: String!
+}
+
+type AcceptTermsPayload {
+  consent: ConsentRecord!
+}
+
+extend type Query {
+  """The single current terms version of a product with its ordered disclosures."""
+  currentTerms(productId: ID!): CurrentTerms!
+}
+
+extend type Mutation {
+  acceptTerms(input: AcceptTermsInput!): AcceptTermsPayload!
+}

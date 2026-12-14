@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - property: { name: uuid.type,      value: uuid,                     dbms: postgresql }
+  - property: { name: uuid.type,      value: blob,                     dbms: sqlite }
+  - property: { name: timestamp.type, value: timestamp with time zone, dbms: postgresql }
+  - property: { name: timestamp.type, value: bigint,                   dbms: sqlite }
+  - property: { name: date.type,      value: date,                     dbms: postgresql }
+  - property: { name: date.type,      value: bigint,                   dbms: sqlite }
+  - property: { name: autoinc.type,   value: bigint,                   dbms: postgresql }
+  - property: { name: autoinc.type,   value: integer,                  dbms: sqlite }
+  - property: { name: json.type,      value: jsonb,                    dbms: postgresql }
+  - property: { name: json.type,      value: text,                     dbms: sqlite }
+  - includeAll: { path: db/changelog/changes/ }

@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 100%;
+  }
+  body {
+    @apply m-0 bg-paper font-body text-base text-ink;
+  }
+  h1 {
+    @apply mb-3 font-heading text-[42px] leading-[1.15] text-primary;
+  }
+  h2 {
+    @apply mb-3 font-heading text-[28px] leading-tight text-primary;
+  }
+  h3 {
+    @apply mb-2 text-xl leading-snug;
+  }
+  p {
+    @apply mb-3.5;
+  }
+  label {
+    @apply mb-1.5 block font-bold;
+  }
+  :focus-visible {
+    outline: 4px solid #0b5cd5;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-card border border-line bg-surface p-7;
+  }
+  .card-tint {
+    @apply border-primary-edge bg-primary-soft;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-[3px] text-[15px] font-bold;
+  }
+  .alert {
+    @apply mb-6 flex gap-3.5 rounded-md border-l-8 px-5 py-4;
+  }
+  .alert p {
+    @apply mb-0;
+  }
+  .btn {
+    @apply inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-primary px-6 font-bold no-underline;
+  }
+  .link {
+    @apply font-bold text-primary underline underline-offset-4;
+  }
+  .input {
+    @apply min-h-[48px] w-full rounded-md border-2 border-field bg-white px-3 py-2.5 text-ink;
+  }
+  .error-text {
+    @apply mb-0 mt-1.5 flex items-center gap-1.5 font-bold text-err;
+  }
+  .hint {
+    @apply mb-1.5 text-[15px] text-muted;
+  }
+}

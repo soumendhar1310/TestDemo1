@@ -1,0 +1,88 @@
+enum DecisionOutcome {
+  APPROVED
+  DECLINED
+  REFERRED
+}
+
+enum DecisionSource {
+  ANALYST
+  STATE_MACHINE
+}
+
+enum OfferStatus {
+  OFFERED
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+type DeclineReason {
+  id: ID!
+  reasonText: String!
+  displayOrder: Int!
+  reasonCode: String
+}
+
+type BasicAccountOffer {
+  id: ID!
+  basicProductId: ID!
+  offerStatus: OfferStatus!
+  offeredAt: DateTime!
+  respondedAt: DateTime
+}
+
+"""An applicant sees outcome, reasons and any offer. The analyst and rule evidence are null for applicants."""
+type Decision {
+  id: ID!
+  applicationId: ID!
+  referralCaseId: ID
+  decisionSource: DecisionSource
+  analystId: ID
+  outcome: DecisionOutcome!
+  decidedAt: DateTime!
+  basicAccountOffered: Boolean!
+  declineReasons: [DeclineReason!]!
+  basicAccountOffer: BasicAccountOffer
+  vulnerabilityReviewId: ID
+}
+
+type DecisionPage {
+  items: [Decision!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+}
+
+input DeclineReasonInput {
+  """Plain language, 1 to 500 characters, no angle brackets."""
+  reasonText: String!
+  reasonCode: String
+}
+
+input DecideReferralInput {
+  caseId: ID!
+  outcome: DecisionOutcome!
+  caseVersion: Int!
+  declineReasons: [DeclineReasonInput!]
+  vulnerabilityReviewId: ID
+  decisionEvidence: String
+  idempotencyKey: String!
+}
+
+type DecideReferralPayload {
+  decision: Decision!
+  application: Application!
+  case: ReferralCase!
+}
+
+extend type Query {
+  """Decisions on an application (the applicant's outcome view)."""
+  decisions(applicationId: ID!, page: Int, size: Int): DecisionPage!
+  """One decision, batched through the per-request loader. Null when it does not exist."""
+  decision(id: ID!): Decision
+}
+
+extend type Mutation {
+  """Analyst only. Writes the decision, reasons, any basic account offer and the state change together."""
+  decideReferral(input: DecideReferralInput!): DecideReferralPayload!
+}

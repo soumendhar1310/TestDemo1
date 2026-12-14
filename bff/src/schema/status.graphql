@@ -1,0 +1,28 @@
+"""Applicant-safe progress of a backend check. It never reveals a match type or a risk rating."""
+enum ProgressState {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  NEEDS_REVIEW
+}
+
+"""Progress only. There is no screening detail here and no screening page."""
+type ApplicationStatus {
+  applicationId: ID!
+  applicationReference: String!
+  lifecycleState: LifecycleState!
+  statusLabel: String!
+  identityProgress: ProgressState!
+  checksProgress: ProgressState!
+  referralOpen: Boolean!
+  """Target date of the open case, when a review is open."""
+  replyBy: DateTime
+  """True while an identity or screening work item is waiting to retry or has failed."""
+  checksDelayed: Boolean!
+  lastUpdatedAt: DateTime!
+}
+
+extend type Query {
+  """Refetched by the client while the state is IDENTITY_PENDING or SCREENING."""
+  applicationStatus(applicationId: ID!): ApplicationStatus!
+}

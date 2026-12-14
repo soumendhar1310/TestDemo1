@@ -1,0 +1,94 @@
+databaseChangeLog:
+  # requirement: FR-003 (identity outcome per attempt; identity half of the opening gate; stays PENDING until an outcome exists)
+  - changeSet:
+      id: 0004-identity-verification
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: identity_verification
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_iv_application, references: application(id) } }
+              - column: { name: verification_result, type: varchar(12), constraints: { nullable: false, checkConstraint: "verification_result in ('PENDING','PASSED','FAILED','UNAVAILABLE') and (verification_result <> 'PASSED' or verified_at is not null)" } }
+              - column: { name: verified_at, type: "${timestamp.type}" }
+              - column: { name: provider_reference, type: varchar(120) }
+              - column: { name: evidence_reference, type: varchar(200) }
+              - column: { name: failure_classification, type: varchar(60) }
+              - column: { name: method, type: varchar(12), constraints: { nullable: false, checkConstraint: "method in ('DIGITAL','DOCUMENT')" } }
+              - column: { name: current_marker, type: varchar(7), constraints: { checkConstraint: "current_marker is null or current_marker = 'CURRENT'" } }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: identity_verification, indexName: uq_iv_current, unique: true, columns: [ { column: { name: application_id } }, { column: { name: current_marker } } ] }
+        - createIndex: { tableName: identity_verification, indexName: ix_iv_application_result, columns: [ { column: { name: application_id } }, { column: { name: verification_result } } ] }
+
+  # requirement: FR-003 (fallback passport or driving licence evidence: document type and expiry; content is held by reference only)
+  - changeSet:
+      id: 0004-identity-document
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: identity_document
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: identity_verification_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_id_verification, references: identity_verification(id) } }
+              - column: { name: document_type, type: varchar(20), constraints: { nullable: false, checkConstraint: "document_type in ('PASSPORT','DRIVING_LICENCE')" } }
+              - column: { name: expiry_date, type: "${date.type}", constraints: { nullable: false } }
+              - column: { name: capture_reference, type: varchar(200) }
+              - column: { name: validation_status, type: varchar(12), constraints: { nullable: false, checkConstraint: "validation_status in ('RECEIVED','ACCEPTED','REJECTED')" } }
+              - column: { name: captured_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: identity_document, indexName: ix_id_verification, columns: [ { column: { name: identity_verification_id } } ] }
+
+  # requirement: FR-004 (backend-only screening outcome per type per run; sanctions half of the opening gate; no customer screen)
+  - changeSet:
+      id: 0004-screening-result
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: screening_result
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_sr_application, references: application(id) } }
+              - column: { name: screening_type, type: varchar(14), constraints: { nullable: false, checkConstraint: "screening_type in ('SANCTIONS','PEP','ADVERSE_MEDIA')" } }
+              - column: { name: match_outcome, type: varchar(16), constraints: { nullable: false, checkConstraint: "match_outcome in ('CLEAR','POTENTIAL_MATCH','MATCH','UNAVAILABLE')" } }
+              - column: { name: result_status, type: varchar(10), constraints: { nullable: false, checkConstraint: "result_status in ('COMPLETED','FAILED')" } }
+              - column: { name: provider_reference, type: varchar(120) }
+              - column: { name: ruleset_version_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_sr_ruleset, references: ruleset_version(id) } }
+              - column: { name: screened_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: run_reference, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: screening_result, indexName: uq_sr_run_type, unique: true, columns: [ { column: { name: application_id } }, { column: { name: run_reference } }, { column: { name: screening_type } } ] }
+        - createIndex: { tableName: screening_result, indexName: ix_sr_application_type_time, columns: [ { column: { name: application_id } }, { column: { name: screening_type } }, { column: { name: screened_at } } ] }
+        - createIndex: { tableName: screening_result, indexName: ix_sr_ruleset, columns: [ { column: { name: ruleset_version_id } } ] }
+
+  # requirement: FR-004, FR-005 (risk rating combining screening, declarations and product risk; PEP or high risk forces referral)
+  - changeSet:
+      id: 0004-risk-assessment
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: risk_assessment
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ra_application, references: application(id) } }
+              - column: { name: risk_rating, type: varchar(8), constraints: { nullable: false, checkConstraint: "risk_rating in ('LOW','MEDIUM','HIGH')" } }
+              - column: { name: risk_score, type: integer }
+              - column: { name: requires_edd, type: boolean, constraints: { nullable: false } }
+              - column: { name: ruleset_version_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_ra_ruleset, references: ruleset_version(id) } }
+              - column: { name: run_reference, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: assessed_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: evidence_reference, type: varchar(200) }
+              - column: { name: current_marker, type: varchar(7), constraints: { checkConstraint: "current_marker is null or current_marker = 'CURRENT'" } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: risk_assessment, indexName: uq_ra_current, unique: true, columns: [ { column: { name: application_id } }, { column: { name: current_marker } } ] }
+        - createIndex: { tableName: risk_assessment, indexName: uq_ra_run, unique: true, columns: [ { column: { name: application_id } }, { column: { name: run_reference } } ] }
+        - createIndex: { tableName: risk_assessment, indexName: ix_ra_ruleset, columns: [ { column: { name: ruleset_version_id } } ] }
