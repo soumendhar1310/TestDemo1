@@ -1,0 +1,173 @@
+databaseChangeLog:
+  # requirement: FR-006 (auditable terms acceptance against the current terms version; marketing preference stored separately)
+  - changeSet:
+      id: 0006-consent-record
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: consent_record
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_cr_application, references: application(id) } }
+              - column: { name: terms_version_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_cr_terms, references: product_terms_version(id) } }
+              - column: { name: consented_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: terms_accepted, type: boolean, constraints: { nullable: false } }
+              - column: { name: marketing_opt_in, type: boolean, constraints: { nullable: false } }
+              - column: { name: channel, type: varchar(16), constraints: { nullable: false, checkConstraint: "channel in ('WEB','MOBILE_WEB')" } }
+              - column: { name: evidence_hash, type: varchar(64) }
+              - column: { name: current_marker, type: varchar(7), constraints: { checkConstraint: "current_marker is null or current_marker = 'CURRENT'" } }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: consent_record, indexName: uq_cr_current, unique: true, columns: [ { column: { name: application_id } }, { column: { name: current_marker } } ] }
+        - createIndex: { tableName: consent_record, indexName: ix_cr_application_terms, columns: [ { column: { name: application_id } }, { column: { name: terms_version_id } } ] }
+        - createIndex: { tableName: consent_record, indexName: ix_cr_terms, columns: [ { column: { name: terms_version_id } } ] }
+
+  # requirement: FR-006 (one presentation and acceptance evidence row per required disclosure, including Consumer Duty)
+  - changeSet:
+      id: 0006-consent-disclosure-evidence
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: consent_disclosure_evidence
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: consent_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_cde_consent, references: consent_record(id) } }
+              - column: { name: disclosure_version_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_cde_disclosure, references: disclosure_version(id) } }
+              - column: { name: presented_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: accepted_at, type: "${timestamp.type}" }
+              - column: { name: acceptance_outcome, type: varchar(10), constraints: { nullable: false, checkConstraint: "acceptance_outcome in ('ACCEPTED','NOT_ACCEPTED') and (acceptance_outcome <> 'ACCEPTED' or accepted_at is not null)" } }
+              - column: { name: evidence_reference, type: varchar(200) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: consent_disclosure_evidence, indexName: uq_cde_consent_disclosure, unique: true, columns: [ { column: { name: consent_id } }, { column: { name: disclosure_version_id } } ] }
+        - createIndex: { tableName: consent_disclosure_evidence, indexName: ix_cde_disclosure_outcome, columns: [ { column: { name: disclosure_version_id } }, { column: { name: acceptance_outcome } } ] }
+
+  # requirement: FR-006 (external account nominated for funding; sensitive values protected or masked)
+  - changeSet:
+      id: 0006-payee-details
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: payee_details
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_pd_application, references: application(id) } }
+              - column: { name: payee_name, type: varchar(140), constraints: { nullable: false } }
+              - column: { name: protected_account_value, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: masked_account_value, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: payee_status, type: varchar(10), constraints: { nullable: false, checkConstraint: "payee_status in ('SUPPLIED','CHECKED','LINKED','REJECTED')" } }
+              - column: { name: supplied_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: gateway_reference, type: varchar(120) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: payee_details, indexName: ix_pd_application_status, columns: [ { column: { name: application_id } }, { column: { name: payee_status } } ] }
+
+  # requirement: FR-006 (Confirmation of Payee result recorded per attempt before linkage; ISO 20022 compatible gateway)
+  - changeSet:
+      id: 0006-confirmation-of-payee-result
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: confirmation_of_payee_result
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: payee_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_cop_payee, references: payee_details(id) } }
+              - column: { name: result_status, type: varchar(12), constraints: { nullable: false, checkConstraint: "result_status in ('PENDING','RECORDED','UNAVAILABLE')" } }
+              - column: { name: match_classification, type: varchar(12), constraints: { nullable: false, checkConstraint: "match_classification in ('MATCH','CLOSE_MATCH','NO_MATCH','NOT_CHECKED')" } }
+              - column: { name: returned_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: provider_reference, type: varchar(120) }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: current_marker, type: varchar(7), constraints: { checkConstraint: "current_marker is null or current_marker = 'CURRENT'" } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: confirmation_of_payee_result, indexName: uq_cop_current, unique: true, columns: [ { column: { name: payee_id } }, { column: { name: current_marker } } ] }
+        - createIndex: { tableName: confirmation_of_payee_result, indexName: ix_cop_payee_status, columns: [ { column: { name: payee_id } }, { column: { name: result_status } } ] }
+
+  # requirement: FR-006 (payee linkage; the NOT NULL foreign key to a CoP result means a payee cannot be linked without a recorded result)
+  - changeSet:
+      id: 0006-payee-link
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: payee_link
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_pl_application, references: application(id) } }
+              - column: { name: payee_id, type: "${uuid.type}", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_pl_payee, foreignKeyName: fk_pl_payee, references: payee_details(id) } }
+              - column: { name: cop_result_id, type: "${uuid.type}", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_pl_cop, foreignKeyName: fk_pl_cop, references: confirmation_of_payee_result(id) } }
+              - column: { name: linked_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: payee_link, indexName: ix_pl_application, columns: [ { column: { name: application_id } } ] }
+
+  # requirement: FR-006 (payment used to fund the account at opening; money as minor units plus currency)
+  - changeSet:
+      id: 0006-funding-source
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: funding_source
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_fs_application, references: application(id) } }
+              - column: { name: source_type, type: varchar(24), constraints: { nullable: false, checkConstraint: "source_type in ('LINKED_PAYEE_TRANSFER')" } }
+              - column: { name: amount_minor, type: bigint, constraints: { nullable: false, checkConstraint: "amount_minor >= 0" } }
+              - column: { name: currency_code, type: varchar(3), constraints: { nullable: false } }
+              - column: { name: payment_reference, type: varchar(120) }
+              - column: { name: funding_status, type: varchar(10), constraints: { nullable: false, checkConstraint: "funding_status in ('SUPPLIED','CONFIRMED','FAILED')" } }
+              - column: { name: supplied_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: confirmed_at, type: "${timestamp.type}" }
+              - column: { name: external_reference, type: varchar(120) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: funding_source, indexName: ix_fs_application_status, columns: [ { column: { name: application_id } }, { column: { name: funding_status } } ] }
+
+  # requirement: FR-006 (account written only after authoritative core-banking success; at most one opened account per application)
+  - changeSet:
+      id: 0006-account
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: account
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_account_application, foreignKeyName: fk_account_application, references: application(id) } }
+              - column: { name: product_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_account_product, references: product(id) } }
+              - column: { name: core_banking_reference, type: varchar(120), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_account_core_reference } }
+              - column: { name: account_status, type: varchar(8), constraints: { nullable: false, checkConstraint: "account_status in ('OPEN')" } }
+              - column: { name: opened_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: opening_idempotency_key, type: varchar(100), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_account_idempotency } }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: created_by, type: varchar(64) }
+              - column: { name: updated_by, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: account, indexName: ix_account_product, columns: [ { column: { name: product_id } } ] }
+
+  # requirement: FR-006 (identifiers issued after the opening outcome; values protected or masked)
+  - changeSet:
+      id: 0006-account-identifier
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: account_identifier
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: account_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ai_account, references: account(id) } }
+              - column: { name: identifier_type, type: varchar(16), constraints: { nullable: false, checkConstraint: "identifier_type in ('SORT_CODE','ACCOUNT_NUMBER')" } }
+              - column: { name: protected_value, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: masked_value, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: identifier_status, type: varchar(8), constraints: { nullable: false, checkConstraint: "identifier_status in ('ISSUED','REVOKED')" } }
+              - column: { name: issued_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: account_identifier, indexName: uq_ai_account_type, unique: true, columns: [ { column: { name: account_id } }, { column: { name: identifier_type } } ] }

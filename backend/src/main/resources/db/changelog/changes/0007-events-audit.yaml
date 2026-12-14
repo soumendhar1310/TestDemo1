@@ -1,0 +1,89 @@
+databaseChangeLog:
+  # requirement: FR-005 (advisory-only run by Screening triage, Referral summary or Customer help agent; no authority columns)
+  - changeSet:
+      id: 0007-agent-run
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: agent_run
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_agent_run_application, references: application(id) } }
+              - column: { name: agent_type, type: varchar(20), constraints: { nullable: false, checkConstraint: "agent_type in ('SCREENING_TRIAGE','REFERRAL_SUMMARY','CUSTOMER_HELP')" } }
+              - column: { name: run_status, type: varchar(10), constraints: { nullable: false, checkConstraint: "run_status in ('RUNNING','COMPLETED','FAILED')" } }
+              - column: { name: started_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: completed_at, type: "${timestamp.type}" }
+              - column: { name: input_reference, type: varchar(300), constraints: { nullable: false } }
+              - column: { name: output_reference, type: varchar(300) }
+              - column: { name: cited_source, type: varchar(300) }
+              - column: { name: correlation_id, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: agent_run, indexName: ix_agent_run_application, columns: [ { column: { name: application_id } }, { column: { name: started_at } } ] }
+
+  # requirement: FR-001, FR-003, FR-004, FR-005, FR-006 (append-only lifecycle and agent evidence written in the business transaction)
+  - changeSet:
+      id: 0007-application-event
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: application_event
+            columns:
+              - column: { name: id, type: "${autoinc.type}", autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ae_application, references: application(id) } }
+              - column: { name: event_name, type: varchar(24), constraints: { nullable: false, checkConstraint: "event_name in ('ApplicationStarted','IdentityVerified','IdentityFailed','ScreeningCompleted','ReferralRaised','ReferralDecided','DecisionIssued','AccountOpened','AgentOutput')" } }
+              - column: { name: occurred_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: actor_type, type: varchar(10), constraints: { nullable: false, checkConstraint: "actor_type in ('APPLICANT','ANALYST','SYSTEM','AGENT')" } }
+              - column: { name: actor_id, type: varchar(64) }
+              - column: { name: correlation_id, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: causation_reference, type: varchar(120) }
+              - column: { name: input_summary, type: varchar(500) }
+              - column: { name: cited_source, type: varchar(300) }
+              - column: { name: agent_type, type: varchar(20), constraints: { checkConstraint: "agent_type is null or agent_type in ('SCREENING_TRIAGE','REFERRAL_SUMMARY','CUSTOMER_HELP')" } }
+              - column: { name: agent_run_id, type: "${uuid.type}", constraints: { foreignKeyName: fk_ae_agent_run, references: agent_run(id), checkConstraint: "(event_name = 'AgentOutput' and actor_type = 'AGENT' and agent_type is not null and agent_run_id is not null and input_summary is not null and cited_source is not null) or (event_name <> 'AgentOutput' and actor_type <> 'AGENT' and agent_type is null and agent_run_id is null)" } }
+              - column: { name: payload_reference, type: varchar(300) }
+        - createIndex: { tableName: application_event, indexName: ix_ae_application_id, columns: [ { column: { name: application_id } }, { column: { name: id } } ] }
+        - createIndex: { tableName: application_event, indexName: ix_ae_agent_run, columns: [ { column: { name: agent_run_id } } ] }
+        - createIndex: { tableName: application_event, indexName: ix_ae_correlation, columns: [ { column: { name: correlation_id } } ] }
+
+  # requirement: FR-003, FR-005, FR-006 (append-only security and compliance audit rows with correlation id, severity, entity and actor)
+  - changeSet:
+      id: 0007-audit-log
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: audit_log
+            columns:
+              - column: { name: id, type: "${autoinc.type}", autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: occurred_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: actor_type, type: varchar(10), constraints: { nullable: false, checkConstraint: "actor_type in ('APPLICANT','ANALYST','SYSTEM','AGENT','ANONYMOUS')" } }
+              - column: { name: actor_id, type: varchar(64) }
+              - column: { name: action, type: varchar(60), constraints: { nullable: false } }
+              - column: { name: severity, type: varchar(8), constraints: { nullable: false, checkConstraint: "severity in ('INFO','WARNING','ERROR','CRITICAL')" } }
+              - column: { name: entity_type, type: varchar(40) }
+              - column: { name: entity_id, type: varchar(64) }
+              - column: { name: correlation_id, type: varchar(64), constraints: { nullable: false } }
+              - column: { name: outcome, type: varchar(10), constraints: { nullable: false, checkConstraint: "outcome in ('SUCCESS','FAILURE','DENIED')" } }
+              - column: { name: detail_redacted, type: varchar(500) }
+        - createIndex: { tableName: audit_log, indexName: ix_al_entity, columns: [ { column: { name: entity_type } }, { column: { name: entity_id } }, { column: { name: occurred_at } } ] }
+        - createIndex: { tableName: audit_log, indexName: ix_al_correlation, columns: [ { column: { name: correlation_id } } ] }
+
+  # requirement: FR-005 (Customer Notification retained as a durable record only; no delivery stream, subscription or SSE is designed)
+  - changeSet:
+      id: 0007-customer-notification
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: customer_notification
+            columns:
+              - column: { name: id, type: "${autoinc.type}", autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_cn_application, references: application(id) } }
+              - column: { name: channel, type: varchar(12), constraints: { nullable: false, checkConstraint: "channel in ('IN_APP','EMAIL','SMS')" } }
+              - column: { name: notification_type, type: varchar(24), constraints: { nullable: false } }
+              - column: { name: notification_status, type: varchar(10), constraints: { nullable: false, checkConstraint: "notification_status in ('RECORDED','DELIVERED','FAILED')" } }
+              - column: { name: payload_reference, type: varchar(300) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: delivered_at, type: "${timestamp.type}" }
+              - column: { name: correlation_id, type: varchar(64) }
+        - createIndex: { tableName: customer_notification, indexName: ix_cn_application, columns: [ { column: { name: application_id } }, { column: { name: created_at } } ] }

@@ -1,0 +1,14 @@
+"""ISO-8601 UTC timestamp."""
+scalar DateTime
+
+"""Queries available to the frontend. Each domain file adds its fields with `extend type Query`."""
+type Query
+
+"""
+Mutations available to the frontend. Each domain file adds its fields with `extend type Mutation`.
+Every mutation takes one `input` argument and makes exactly one backend write.
+"""
+type Mutation
+
+# Paging convention for later domains: a list that can grow is exposed as
+# `<Type>Page { items, page, pageSize, totalCount }`, mirroring the backend list envelope.

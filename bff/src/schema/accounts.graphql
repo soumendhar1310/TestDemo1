@@ -1,0 +1,73 @@
+enum GateCode {
+  IDENTITY_PASSED
+  SANCTIONS_PASSED
+  REFERRAL_RESOLVED
+  CURRENT_TERMS_ACCEPTED
+  ALL_DISCLOSURES_EVIDENCED
+  COP_RECORDED_WHERE_LINKED
+}
+
+enum IdentifierType {
+  SORT_CODE
+  ACCOUNT_NUMBER
+}
+
+enum IdentifierStatus {
+  ISSUED
+  REVOKED
+}
+
+type GateResult {
+  gate: GateCode!
+  passed: Boolean!
+  reason: String
+}
+
+type OpeningReadiness {
+  applicationId: ID!
+  lifecycleState: LifecycleState!
+  gates: [GateResult!]!
+  openingAllowed: Boolean!
+}
+
+"""Only the masked form of an identifier is ever returned."""
+type AccountIdentifier {
+  id: ID!
+  identifierType: IdentifierType!
+  maskedValue: String!
+  identifierStatus: IdentifierStatus!
+  issuedAt: DateTime!
+}
+
+type Account {
+  id: ID!
+  applicationId: ID!
+  productId: ID!
+  accountStatus: String!
+  openedAt: DateTime!
+  identifiers: [AccountIdentifier!]!
+}
+
+input RequestAccountOpeningInput {
+  applicationId: ID!
+  applicationVersion: Int!
+  idempotencyKey: String!
+}
+
+"""
+Either `receipt` (202, opening queued) or `failingGates` (409 GATE_NOT_PASSED, nothing was created).
+"""
+type RequestAccountOpeningPayload {
+  receipt: WorkItemReceipt
+  failingGates: [GateCode!]!
+}
+
+extend type Query {
+  openingReadiness(applicationId: ID!): OpeningReadiness!
+  """Null until the account has been opened."""
+  account(applicationId: ID!): Account
+}
+
+extend type Mutation {
+  requestAccountOpening(input: RequestAccountOpeningInput!): RequestAccountOpeningPayload!
+}

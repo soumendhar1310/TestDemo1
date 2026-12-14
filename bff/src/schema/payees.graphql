@@ -1,0 +1,93 @@
+enum PayeeStatus {
+  SUPPLIED
+  CHECKED
+  LINKED
+  REJECTED
+}
+
+enum CopResultStatus {
+  PENDING
+  RECORDED
+  UNAVAILABLE
+}
+
+enum CopMatch {
+  MATCH
+  CLOSE_MATCH
+  NO_MATCH
+  NOT_CHECKED
+}
+
+enum FundingStatus {
+  SUPPLIED
+  CONFIRMED
+  FAILED
+}
+
+type CopResult {
+  id: ID!
+  payeeId: ID!
+  resultStatus: CopResultStatus!
+  matchClassification: CopMatch!
+  returnedAt: DateTime!
+  providerReference: String
+}
+
+"""The account value is never returned, only its masked form."""
+type Payee {
+  id: ID!
+  applicationId: ID!
+  payeeName: String!
+  maskedAccountValue: String!
+  payeeStatus: PayeeStatus!
+  suppliedAt: DateTime!
+  linked: Boolean!
+  linkedAt: DateTime
+  copResult: CopResult
+}
+
+type FundingSource {
+  id: ID!
+  applicationId: ID!
+  amountMinor: Int!
+  currencyCode: String!
+  paymentReference: String
+  fundingStatus: FundingStatus!
+  suppliedAt: DateTime!
+  confirmedAt: DateTime
+}
+
+input SubmitPayeeInput {
+  applicationId: ID!
+  payeeName: String!
+  """6 to 34 characters. Sent once, never stored in the clear and never returned."""
+  accountValue: String!
+  idempotencyKey: String!
+}
+
+type SubmitPayeePayload {
+  payee: Payee!
+  """True only when a RECORDED Confirmation of Payee MATCH created the link."""
+  linked: Boolean!
+}
+
+input SubmitFundingInput {
+  applicationId: ID!
+  amountMinor: Int!
+  currencyCode: String!
+  paymentReference: String
+  idempotencyKey: String!
+}
+
+type SubmitFundingPayload {
+  funding: FundingSource!
+}
+
+extend type Query {
+  payees(applicationId: ID!): [Payee!]!
+}
+
+extend type Mutation {
+  submitPayee(input: SubmitPayeeInput!): SubmitPayeePayload!
+  submitFunding(input: SubmitFundingInput!): SubmitFundingPayload!
+}

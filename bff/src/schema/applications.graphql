@@ -1,0 +1,225 @@
+enum LifecycleState {
+  STARTED
+  DETAILS_CAPTURED
+  IDENTITY_PENDING
+  SCREENING
+  MANUAL_REVIEW
+  APPROVED
+  ACCOUNT_OPENED
+  DECLINED
+  ABANDONED
+}
+
+type Application {
+  id: ID!
+  applicationReference: String!
+  applicantId: ID!
+  productId: ID!
+  lifecycleState: LifecycleState!
+  startedAt: DateTime!
+  submittedAt: DateTime
+  lastResumedAt: DateTime
+  terminalAt: DateTime
+  """DISCOVER, ELIGIBILITY, IDENTITY, SCREENING, DECISION or TERMS_FUNDING_OPENING."""
+  lastMeaningfulStage: String
+  """Optimistic-lock version. Send it back as `applicationVersion` when saving details."""
+  version: Int!
+  """The product, batched through the per-request loader."""
+  product: Product
+}
+
+type ApplicationPage {
+  items: [Application!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+}
+
+type PersonalDetails {
+  givenName: String!
+  familyName: String!
+  preferredName: String
+  """YYYY-MM-DD."""
+  dateOfBirth: String!
+  phone: String!
+}
+
+type Address {
+  addressLine1: String!
+  addressLine2: String
+  townCity: String!
+  region: String
+  postcode: String!
+  countryCode: String!
+  """YYYY-MM-DD."""
+  residentFrom: String!
+  residentTo: String
+  isCurrent: Boolean!
+}
+
+type Income {
+  annualIncomeMinor: Float!
+  currencyCode: String!
+  sourceOfFundsCategory: String!
+  sourceOfFundsText: String
+  openBankingConsentReference: String
+}
+
+type Declaration {
+  declarationType: String!
+  declarationVersion: String!
+  isAffirmed: Boolean!
+}
+
+type EligibilityOutcome {
+  isEligible: Boolean!
+  basicAccountEligible: Boolean!
+  outcomeReasonCode: String
+  rulesetVersionLabel: String!
+  assessedAt: DateTime!
+}
+
+type VulnerabilityMarker {
+  id: ID!
+  applicantId: ID!
+  applicationId: ID!
+  supportNeedCategory: SupportNeedCategory!
+  supportNeedNote: String
+  consented: Boolean!
+  consentedAt: DateTime!
+  revokedAt: DateTime
+}
+
+type ApplicationDetails {
+  applicationId: ID!
+  personalDetails: PersonalDetails
+  addresses: [Address!]!
+  income: Income
+  declarations: [Declaration!]!
+  eligibility: EligibilityOutcome
+  supportNeeds: [VulnerabilityMarker!]!
+}
+
+"""Present when registration or resumption created a new session."""
+type StartSession {
+  token: String!
+  tokenType: String!
+  expiresAt: DateTime!
+  principal: Principal!
+}
+
+input RegistrationInput {
+  givenName: String!
+  familyName: String!
+  email: String!
+  password: String!
+}
+
+input StartApplicationInput {
+  productId: ID!
+  """Send for a new visitor. Omit when signed in."""
+  registration: RegistrationInput
+  """One per user intent; sent to the backend as the Idempotency-Key header."""
+  idempotencyKey: String!
+}
+
+type StartApplicationPayload {
+  application: Application!
+  """True when an existing application was restored instead of a new one created."""
+  restored: Boolean!
+  resumptionToken: String!
+  resumptionTokenExpiresAt: DateTime
+  session: StartSession
+}
+
+input ResumeApplicationInput {
+  resumptionToken: String!
+}
+
+input EligibilityAnswerInput {
+  questionCode: String!
+  answer: String!
+}
+
+input PersonalDetailsInput {
+  givenName: String!
+  familyName: String!
+  preferredName: String
+  dateOfBirth: String!
+  phone: String!
+}
+
+input AddressInput {
+  addressLine1: String!
+  addressLine2: String
+  townCity: String!
+  region: String
+  postcode: String!
+  countryCode: String!
+  residentFrom: String!
+  residentTo: String
+  isCurrent: Boolean!
+}
+
+input IncomeInput {
+  annualIncomeMinor: Float!
+  currencyCode: String!
+  sourceOfFundsCategory: String!
+  sourceOfFundsText: String
+  openBankingConsentReference: String
+}
+
+input DeclarationInput {
+  declarationType: String!
+  declarationVersion: String!
+  isAffirmed: Boolean!
+}
+
+input SaveDetailsInput {
+  applicationId: ID!
+  """The version last read; a stale value is a CONFLICT."""
+  applicationVersion: Int
+  eligibilityAnswers: [EligibilityAnswerInput!]!
+  personalDetails: PersonalDetailsInput!
+  addresses: [AddressInput!]!
+  income: IncomeInput!
+  declarations: [DeclarationInput!]!
+  idempotencyKey: String!
+}
+
+type SaveDetailsPayload {
+  application: Application!
+  eligibility: EligibilityOutcome!
+}
+
+input RecordSupportNeedInput {
+  applicationId: ID!
+  supportNeedCategory: SupportNeedCategory!
+  supportNeedNote: String
+  """Must be true; a marker is never stored without consent."""
+  consented: Boolean!
+}
+
+type RecordSupportNeedPayload {
+  marker: VulnerabilityMarker!
+}
+
+extend type Query {
+  """One application of the signed-in applicant (or any, for an analyst). Null when it does not exist."""
+  application(id: ID!): Application
+  """The signed-in applicant's applications, newest first."""
+  myApplications(lifecycleState: LifecycleState, page: Int, size: Int): ApplicationPage!
+  """The captured details of an application; restores the form on resume."""
+  applicationDetails(applicationId: ID!): ApplicationDetails!
+}
+
+extend type Mutation {
+  """Start an application, or restore the existing one for the same applicant and product."""
+  startApplication(input: StartApplicationInput!): StartApplicationPayload!
+  """Resume with the resumption token. Public; issues a session."""
+  resumeApplication(input: ResumeApplicationInput!): StartApplicationPayload!
+  """Validate and save details; moves STARTED to DETAILS_CAPTURED when complete and valid."""
+  saveDetails(input: SaveDetailsInput!): SaveDetailsPayload!
+  """Record a consented support need. Never a decline reason."""
+  recordSupportNeed(input: RecordSupportNeedInput!): RecordSupportNeedPayload!
+}

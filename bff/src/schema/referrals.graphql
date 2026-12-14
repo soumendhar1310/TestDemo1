@@ -1,0 +1,196 @@
+enum CaseStatus {
+  OPEN
+  ASSIGNED
+  UNDER_REVIEW
+  DECIDED
+  CLOSED
+}
+
+enum ReferralTrigger {
+  FAILED_IDENTITY
+  PEP
+  HIGH_RISK
+  VULNERABILITY_REVIEW
+}
+
+enum ReviewOutcome {
+  NO_BARRIER_TO_DECISION
+  ACCOMMODATION_REQUIRED
+  ESCALATED
+}
+
+enum AgentType {
+  SCREENING_TRIAGE
+  REFERRAL_SUMMARY
+  CUSTOMER_HELP
+}
+
+enum AgentRunStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum ScreeningType {
+  SANCTIONS
+  PEP
+  ADVERSE_MEDIA
+}
+
+enum MatchOutcome {
+  CLEAR
+  POTENTIAL_MATCH
+  MATCH
+  UNAVAILABLE
+}
+
+enum RiskRating {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+"""A referral case as it appears in the analyst queue."""
+type ReferralCase {
+  id: ID!
+  caseReference: String!
+  applicationId: ID!
+  trigger: ReferralTrigger!
+  caseStatus: CaseStatus!
+  decisionTargetAt: DateTime!
+  currentAnalystId: ID
+  consentedVulnerabilityMarker: Boolean!
+  createdAt: DateTime
+  """Optimistic-lock version. Send it back as `caseVersion`."""
+  version: Int!
+  """The application, batched through the per-request loader."""
+  application: Application
+}
+
+type ReferralCasePage {
+  items: [ReferralCase!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+}
+
+type ReferralAssignment {
+  id: ID!
+  analystId: ID!
+  analystDisplayName: String
+  assignedAt: DateTime!
+  unassignedAt: DateTime
+  assignedBy: String!
+  assignmentReason: String
+}
+
+type VulnerabilityReview {
+  id: ID!
+  vulnerabilityMarkerId: ID!
+  applicationId: ID!
+  referralCaseId: ID
+  analystId: ID!
+  reviewedAt: DateTime!
+  reviewOutcome: ReviewOutcome!
+  reviewNote: String
+}
+
+type ScreeningResult {
+  id: ID!
+  screeningType: ScreeningType!
+  matchOutcome: MatchOutcome!
+  resultStatus: String!
+  providerReference: String
+  screenedAt: DateTime!
+}
+
+type RiskAssessment {
+  id: ID!
+  riskRating: RiskRating!
+  riskScore: Int
+  requiresEdd: Boolean!
+  assessedAt: DateTime!
+}
+
+"""Analyst-only screening evidence. Applicants never receive this type."""
+type ScreeningEvidence {
+  applicationId: ID!
+  results: [ScreeningResult!]!
+  risk: RiskAssessment
+  screeningCompletedAt: DateTime
+}
+
+"""A case with everything the analyst needs. Screening evidence is a separate call and may be null."""
+type ReferralCaseDetail {
+  case: ReferralCase!
+  application: Application!
+  identity: IdentityVerification
+  eligibility: EligibilityOutcome
+  assignments: [ReferralAssignment!]!
+  supportNeeds: [VulnerabilityMarker!]!
+  vulnerabilityReviews: [VulnerabilityReview!]!
+  decisions: [Decision!]!
+  caseManagementReference: String
+  """Resolved by its own backend call, so one failure nulls only this field."""
+  screening: ScreeningEvidence
+}
+
+input AssignReferralCaseInput {
+  caseId: ID!
+  analystId: ID!
+  assignmentReason: String
+  caseVersion: Int!
+}
+
+type AssignReferralCasePayload {
+  detail: ReferralCaseDetail!
+}
+
+input RecordVulnerabilityReviewInput {
+  caseId: ID!
+  vulnerabilityMarkerId: ID!
+  reviewOutcome: ReviewOutcome!
+  reviewNote: String
+}
+
+type RecordVulnerabilityReviewPayload {
+  review: VulnerabilityReview!
+}
+
+input RunAdvisoryAgentInput {
+  applicationId: ID!
+  agentType: AgentType!
+  caseId: ID
+  question: String
+}
+
+"""Advisory text only. Nothing here can change a decision, a risk rating, a state or an account."""
+type AgentRun {
+  id: ID!
+  applicationId: ID!
+  agentType: AgentType!
+  runStatus: AgentRunStatus!
+  startedAt: DateTime!
+  completedAt: DateTime
+  inputReference: String!
+  citedSource: String
+  outputText: String!
+  advisoryOnly: Boolean!
+}
+
+type RunAdvisoryAgentPayload {
+  run: AgentRun!
+}
+
+extend type Query {
+  """The analyst queue, ordered by decision target date. Open cases unless a status is given."""
+  referralQueue(status: CaseStatus, trigger: ReferralTrigger, assignedToMe: Boolean, page: Int, size: Int): ReferralCasePage!
+  """One case with its detail. Null when it does not exist."""
+  referralCase(id: ID!): ReferralCaseDetail
+}
+
+extend type Mutation {
+  assignReferralCase(input: AssignReferralCaseInput!): AssignReferralCasePayload!
+  recordVulnerabilityReview(input: RecordVulnerabilityReviewInput!): RecordVulnerabilityReviewPayload!
+  runAdvisoryAgent(input: RunAdvisoryAgentInput!): RunAdvisoryAgentPayload!
+}

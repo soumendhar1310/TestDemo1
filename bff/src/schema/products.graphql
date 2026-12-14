@@ -1,0 +1,71 @@
+enum ProductType {
+  CURRENT
+  SAVINGS
+  BASIC_BANK
+}
+
+"""A product with the rate and access terms shown before an application starts."""
+type Product {
+  id: ID!
+  productCode: String!
+  productType: ProductType!
+  displayName: String!
+  summaryText: String
+  rateDescription: String
+  """Rate in basis points where a numeric rate applies (50 = 0.50%)."""
+  rateBasisPoints: Int
+  accessTermsText: String
+  isActive: Boolean!
+  effectiveFrom: DateTime
+  effectiveTo: DateTime
+}
+
+type ProductPage {
+  items: [Product!]!
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+}
+
+type EligibilityQuestion {
+  questionCode: String!
+  prompt: String!
+  """BOOLEAN, TEXT or CHOICE."""
+  answerType: String!
+  choices: [String!]!
+  required: Boolean!
+}
+
+type DeclarationRequirement {
+  declarationType: String!
+  declarationVersion: String!
+  text: String!
+}
+
+enum SupportNeedCategory {
+  LARGE_PRINT
+  EXTRA_DECISION_TIME
+  NAMED_CONTACT
+  OTHER
+}
+
+type EligibilityRequirements {
+  productId: ID!
+  rulesetVersionLabel: String!
+  questions: [EligibilityQuestion!]!
+  declarations: [DeclarationRequirement!]!
+  sourceOfFundsCategories: [String!]!
+  supportNeedCategories: [SupportNeedCategory!]!
+}
+
+extend type Query {
+  """Public catalogue. Lists active products, optionally of one type."""
+  products(type: ProductType, page: Int, size: Int): ProductPage!
+  """One product, or null when it does not exist."""
+  product(id: ID!): Product
+  """
+  Eligibility questions and declarations from the rules engine. Nullable: when the engine does not answer in time
+  the field is null and the error is reported, so the rest of the page still renders.
+  """
+  eligibilityRequirements(productId: ID!): EligibilityRequirements
+}

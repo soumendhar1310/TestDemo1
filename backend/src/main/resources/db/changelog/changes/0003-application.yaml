@@ -1,0 +1,118 @@
+databaseChangeLog:
+  # requirement: FR-001 (resumable application, sole initial state Started, one active application per applicant and product)
+  - changeSet:
+      id: 0003-application
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: application
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_reference, type: varchar(32), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_application_reference } }
+              - column: { name: applicant_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_application_applicant, references: applicant(id) } }
+              - column: { name: product_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_application_product, references: product(id) } }
+              - column: { name: lifecycle_state, type: varchar(20), constraints: { nullable: false, checkConstraint: "lifecycle_state in ('STARTED','DETAILS_CAPTURED','IDENTITY_PENDING','SCREENING','MANUAL_REVIEW','APPROVED','ACCOUNT_OPENED','DECLINED','ABANDONED') and ((lifecycle_state in ('ACCOUNT_OPENED','DECLINED','ABANDONED') and active_marker is null and terminal_at is not null) or (lifecycle_state not in ('ACCOUNT_OPENED','DECLINED','ABANDONED') and active_marker = 'ACTIVE' and terminal_at is null))" } }
+              - column: { name: active_marker, type: varchar(6) }
+              - column: { name: started_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: submitted_at, type: "${timestamp.type}" }
+              - column: { name: last_resumed_at, type: "${timestamp.type}" }
+              - column: { name: terminal_at, type: "${timestamp.type}" }
+              - column: { name: last_meaningful_stage, type: varchar(24), constraints: { checkConstraint: "last_meaningful_stage is null or last_meaningful_stage in ('DISCOVER','ELIGIBILITY','IDENTITY','SCREENING','DECISION','TERMS_FUNDING_OPENING')" } }
+              - column: { name: resumption_token_hash, type: varchar(64), constraints: { unique: true, uniqueConstraintName: uq_application_resumption_hash, checkConstraint: "resumption_token_hash is null or length(resumption_token_hash) = 64" } }
+              - column: { name: resumption_token_expires_at, type: "${timestamp.type}" }
+              - column: { name: created_by, type: varchar(64) }
+              - column: { name: updated_by, type: varchar(64) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: application, indexName: uq_application_active, unique: true, columns: [ { column: { name: applicant_id } }, { column: { name: product_id } }, { column: { name: active_marker } } ] }
+        - createIndex: { tableName: application, indexName: ix_application_applicant_state, columns: [ { column: { name: applicant_id } }, { column: { name: lifecycle_state } }, { column: { name: updated_at } } ] }
+        - createIndex: { tableName: application, indexName: ix_application_state_product, columns: [ { column: { name: lifecycle_state } }, { column: { name: product_id } }, { column: { name: created_at } } ] }
+        - createIndex: { tableName: application, indexName: ix_application_product, columns: [ { column: { name: product_id } } ] }
+
+  # requirement: FR-002, FR-005 (eligibility assessment against a versioned rule set; basic-bank-account eligibility used by the decline offer)
+  - changeSet:
+      id: 0003-eligibility-assessment
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: eligibility_assessment
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ea_application, references: application(id) } }
+              - column: { name: ruleset_version_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ea_ruleset, references: ruleset_version(id) } }
+              - column: { name: is_eligible, type: boolean, constraints: { nullable: false } }
+              - column: { name: basic_account_eligible, type: boolean, constraints: { nullable: false } }
+              - column: { name: assessed_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: outcome_reason_code, type: varchar(60) }
+              - column: { name: response_snapshot, type: text }
+              - column: { name: evidence_reference, type: varchar(200) }
+              - column: { name: current_marker, type: varchar(7), constraints: { checkConstraint: "current_marker is null or current_marker = 'CURRENT'" } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: eligibility_assessment, indexName: uq_ea_current, unique: true, columns: [ { column: { name: application_id } }, { column: { name: current_marker } } ] }
+        - createIndex: { tableName: eligibility_assessment, indexName: ix_ea_ruleset, columns: [ { column: { name: ruleset_version_id } } ] }
+
+  # requirement: FR-002 (income and source of funds; money as minor units plus currency; optional consent-based Open Banking reference)
+  - changeSet:
+      id: 0003-income-source-of-funds
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: income_source_of_funds
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_isf_application, references: application(id) } }
+              - column: { name: annual_income_minor, type: bigint, constraints: { nullable: false, checkConstraint: "annual_income_minor >= 0" } }
+              - column: { name: currency_code, type: varchar(3), constraints: { nullable: false } }
+              - column: { name: source_of_funds_category, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: source_of_funds_text, type: varchar(500) }
+              - column: { name: open_banking_consent_reference, type: varchar(120) }
+              - column: { name: declared_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: income_source_of_funds, indexName: ix_isf_application, columns: [ { column: { name: application_id } }, { column: { name: declared_at } } ] }
+
+  # requirement: FR-002 (required declarations, separate from terms consent and marketing preference)
+  - changeSet:
+      id: 0003-declaration
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: declaration
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_declaration_application, references: application(id) } }
+              - column: { name: declaration_type, type: varchar(60), constraints: { nullable: false } }
+              - column: { name: declaration_version, type: varchar(32), constraints: { nullable: false } }
+              - column: { name: is_affirmed, type: boolean, constraints: { nullable: false } }
+              - column: { name: affirmed_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: evidence_reference, type: varchar(200) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: declaration, indexName: uq_declaration_type_version, unique: true, columns: [ { column: { name: application_id } }, { column: { name: declaration_type } }, { column: { name: declaration_version } } ] }
+
+  # requirement: FR-002, FR-005 (consented support need only; never a direct decline reason; input to the analyst review before decline)
+  - changeSet:
+      id: 0003-vulnerability-marker
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: vulnerability_marker
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: applicant_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_vm_applicant, references: applicant(id) } }
+              - column: { name: application_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_vm_application, references: application(id) } }
+              - column: { name: support_need_category, type: varchar(24), constraints: { nullable: false, checkConstraint: "support_need_category in ('LARGE_PRINT','EXTRA_DECISION_TIME','NAMED_CONTACT','OTHER')" } }
+              - column: { name: support_need_note, type: varchar(300) }
+              - column: { name: consented, type: boolean, constraints: { nullable: false, checkConstraint: "consented = true" } }
+              - column: { name: consented_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: revoked_at, type: "${timestamp.type}" }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: vulnerability_marker, indexName: uq_vm_application_category, unique: true, columns: [ { column: { name: application_id } }, { column: { name: support_need_category } } ] }
+        - createIndex: { tableName: vulnerability_marker, indexName: ix_vm_applicant, columns: [ { column: { name: applicant_id } } ] }

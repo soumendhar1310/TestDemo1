@@ -1,0 +1,163 @@
+enum IdentityResult {
+  PENDING
+  PASSED
+  FAILED
+  UNAVAILABLE
+}
+
+enum IdentityMethod {
+  DIGITAL
+  DOCUMENT
+}
+
+enum IdentityDocumentType {
+  PASSPORT
+  DRIVING_LICENCE
+}
+
+enum DocumentValidationStatus {
+  RECEIVED
+  ACCEPTED
+  REJECTED
+}
+
+enum EnrolmentStatus {
+  NOT_ENROLLED
+  ENROLLED
+  REVOKED
+}
+
+enum WorkType {
+  IDENTITY_CHECK
+  SCREENING_RUN
+  CASE_SYNC
+  ACCOUNT_OPEN
+  EVENT_PUBLISH
+}
+
+enum WorkStatus {
+  PENDING
+  CLAIMED
+  RETRY_WAIT
+  COMPLETED
+  FAILED
+}
+
+"""Receipt for work queued by the backend in the same transaction as the state change."""
+type WorkItemReceipt {
+  workItemId: ID!
+  workType: WorkType!
+  workStatus: WorkStatus!
+  applicationId: ID!
+  applicationState: LifecycleState!
+  correlationId: String!
+  acceptedAt: DateTime!
+}
+
+type IdentityVerification {
+  id: ID!
+  applicationId: ID!
+  verificationResult: IdentityResult!
+  """Set only when PASSED."""
+  verifiedAt: DateTime
+  method: IdentityMethod!
+  providerReference: String
+  failureClassification: String
+}
+
+"""A fallback document: type, expiry and a reference to the protected capture. Never the content."""
+type IdentityDocument {
+  id: ID!
+  identityVerificationId: ID!
+  documentType: IdentityDocumentType!
+  expiryDate: String!
+  captureReference: String
+  validationStatus: DocumentValidationStatus!
+  capturedAt: DateTime!
+}
+
+type BiometricEnrolment {
+  id: ID!
+  applicantId: ID!
+  enrolmentStatus: EnrolmentStatus!
+  secureStoreReference: String
+  recordedAt: DateTime!
+}
+
+type IdentityStatus {
+  applicationId: ID!
+  applicationState: LifecycleState!
+  """Null until a check has been started. A missing record is never a pass."""
+  verification: IdentityVerification
+  documents: [IdentityDocument!]!
+  biometric: BiometricEnrolment
+}
+
+input SetPasscodeInput {
+  """6 to 12 digits."""
+  passcode: String!
+}
+
+type SetPasscodePayload {
+  success: Boolean!
+}
+
+input VerifyPasscodeInput {
+  passcode: String!
+}
+
+type VerifyPasscodePayload {
+  success: Boolean!
+}
+
+input EnrolBiometricInput {
+  applicantId: ID!
+  enrolmentStatus: EnrolmentStatus!
+  """Pointer to the external secure store. A biometric template is never accepted."""
+  secureStoreReference: String
+}
+
+type EnrolBiometricPayload {
+  biometric: BiometricEnrolment!
+}
+
+input StartIdentityCheckInput {
+  applicationId: ID!
+  idempotencyKey: String!
+}
+
+type StartIdentityCheckPayload {
+  receipt: WorkItemReceipt!
+}
+
+input SubmitFallbackDocumentInput {
+  applicationId: ID!
+  documentType: IdentityDocumentType!
+  """YYYY-MM-DD, must be in the future."""
+  expiryDate: String!
+  captureReference: String
+  idempotencyKey: String!
+}
+
+type SubmitFallbackDocumentPayload {
+  document: IdentityDocument!
+  receipt: WorkItemReceipt!
+}
+
+extend type Query {
+  """The current identity outcome, fallback documents and biometric status."""
+  identityStatus(applicationId: ID!): IdentityStatus!
+}
+
+extend type Mutation {
+  """Set or replace the passcode (6 to 12 digits)."""
+  setPasscode(input: SetPasscodeInput!): SetPasscodePayload!
+  """Step-up before the identity stage. A wrong passcode is UNAUTHENTICATED; attempts are rate limited."""
+  verifyPasscode(input: VerifyPasscodeInput!): VerifyPasscodePayload!
+  """Record biometric enrolment status and the secure-store reference."""
+  enrolBiometric(input: EnrolBiometricInput!): EnrolBiometricPayload!
+  """Queue the digital identity check. Returns the work item receipt; the outcome is read through identityStatus."""
+  startIdentityCheck(input: StartIdentityCheckInput!): StartIdentityCheckPayload!
+  """Submit a passport or driving licence by reference. Returns the stored document and the receipt."""
+  submitFallbackDocument(input: SubmitFallbackDocumentInput!): SubmitFallbackDocumentPayload!
+}

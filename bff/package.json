@@ -1,0 +1,48 @@
+{
+  "name": "onboarding-bff",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GraphQL BFF (Apollo Server 5) for the digital account onboarding journey. Stateless, no database, REST calls to the backend only.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "codegen": "openapi-typescript ../backend/openapi.json -o src/__generated__/backend.ts && graphql-codegen --config codegen.ts",
+    "lint": "eslint .",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-schema.mjs",
+    "dev": "tsx --env-file-if-exists=.env watch src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@apollo/datasource-rest": "^6.4.1",
+    "@apollo/server": "^5.0.0",
+    "@as-integrations/express5": "^1.1.2",
+    "@graphql-tools/schema": "^10.0.0",
+    "cors": "^2.8.5",
+    "dataloader": "^2.2.2",
+    "express": "^5.1.0",
+    "graphql": "^16.9.0",
+    "graphql-scalars": "^1.23.0",
+    "pino": "^9.5.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@graphql-codegen/cli": "^5.0.0",
+    "@graphql-codegen/typescript": "^4.1.0",
+    "@graphql-codegen/typescript-resolvers": "^4.4.0",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "jest-junit": "^17.0.0",
+    "openapi-typescript": "^7.4.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}

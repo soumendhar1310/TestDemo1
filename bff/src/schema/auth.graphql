@@ -1,0 +1,42 @@
+"""Who the session belongs to."""
+type Principal {
+  userId: ID!
+  loginName: String!
+  displayName: String!
+  """APPLICANT or ANALYST."""
+  principalType: String!
+  roles: [String!]!
+  """Set for applicants."""
+  applicantId: ID
+  """Set for analysts."""
+  analystId: ID
+}
+
+input LoginInput {
+  loginName: String!
+  password: String!
+}
+
+type LoginPayload {
+  """Session bearer token. The frontend sends it as `Authorization: Bearer <token>`."""
+  token: String!
+  tokenType: String!
+  expiresAt: DateTime!
+  principal: Principal!
+}
+
+type LogoutPayload {
+  success: Boolean!
+}
+
+extend type Query {
+  """The signed-in principal. Fails with UNAUTHENTICATED when the token is missing, expired or revoked."""
+  me: Principal!
+}
+
+extend type Mutation {
+  """Exchange credentials for a session token. Unauthenticated."""
+  login(input: LoginInput!): LoginPayload!
+  """Revoke the current session token."""
+  logout: LogoutPayload!
+}

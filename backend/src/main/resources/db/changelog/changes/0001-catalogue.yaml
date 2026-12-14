@@ -1,0 +1,128 @@
+databaseChangeLog:
+  # requirement: FR-001, FR-005, FR-006 (product choice with rate and access terms; Basic Bank Account product offered on a qualifying decline)
+  - changeSet:
+      id: 0001-product
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: product
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: product_code, type: varchar(40), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_product_code } }
+              - column: { name: product_type, type: varchar(16), constraints: { nullable: false, checkConstraint: "product_type in ('CURRENT','SAVINGS','BASIC_BANK')" } }
+              - column: { name: display_name, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: summary_text, type: varchar(500) }
+              - column: { name: rate_description, type: varchar(200) }
+              - column: { name: rate_basis_points, type: integer }
+              - column: { name: access_terms_text, type: varchar(500) }
+              - column: { name: is_active, type: boolean, constraints: { nullable: false } }
+              - column: { name: effective_from, type: "${timestamp.type}" }
+              - column: { name: effective_to, type: "${timestamp.type}" }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: product, indexName: ix_product_type_active, columns: [ { column: { name: product_type } }, { column: { name: is_active } } ] }
+
+  # requirement: FR-002, FR-004, FR-005 (versioned, traceable eligibility, risk and decision rule sets)
+  - changeSet:
+      id: 0001-ruleset-version
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: ruleset_version
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: rule_domain, type: varchar(16), constraints: { nullable: false, checkConstraint: "rule_domain in ('ELIGIBILITY','RISK','DECISION')" } }
+              - column: { name: version_label, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: effective_from, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: effective_to, type: "${timestamp.type}" }
+              - column: { name: traceability_reference, type: varchar(200) }
+              - column: { name: is_active, type: boolean, constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: ruleset_version, indexName: uq_ruleset_domain_label, unique: true, columns: [ { column: { name: rule_domain } }, { column: { name: version_label } } ] }
+        - createIndex: { tableName: ruleset_version, indexName: ix_ruleset_domain_active, columns: [ { column: { name: rule_domain } }, { column: { name: is_active } } ] }
+
+  # requirement: FR-006 (versioned product terms the applicant accepts)
+  - changeSet:
+      id: 0001-product-terms-version
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: product_terms_version
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: product_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ptv_product, references: product(id) } }
+              - column: { name: version_number, type: varchar(32), constraints: { nullable: false } }
+              - column: { name: effective_from, type: "${date.type}", constraints: { nullable: false } }
+              - column: { name: effective_to, type: "${date.type}" }
+              - column: { name: terms_artifact_reference, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: terms_status, type: varchar(8), constraints: { nullable: false, checkConstraint: "terms_status in ('CURRENT','RETIRED') and ((terms_status = 'CURRENT' and current_marker = 'CURRENT') or (terms_status = 'RETIRED' and current_marker is null))" } }
+              - column: { name: current_marker, type: varchar(7) }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: product_terms_version, indexName: uq_ptv_product_version, unique: true, columns: [ { column: { name: product_id } }, { column: { name: version_number } } ] }
+        - createIndex: { tableName: product_terms_version, indexName: uq_ptv_one_current, unique: true, columns: [ { column: { name: product_id } }, { column: { name: current_marker } } ] }
+        - createIndex: { tableName: product_terms_version, indexName: ix_ptv_product, columns: [ { column: { name: product_id } } ] }
+
+  # requirement: FR-006 (versioned Consumer Duty and product disclosures)
+  - changeSet:
+      id: 0001-disclosure-version
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: disclosure_version
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: product_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_dv_product, references: product(id) } }
+              - column: { name: disclosure_kind, type: varchar(24), constraints: { nullable: false, checkConstraint: "disclosure_kind in ('CONSUMER_DUTY','PRODUCT_INFORMATION')" } }
+              - column: { name: title, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: version_label, type: varchar(32), constraints: { nullable: false } }
+              - column: { name: effective_from, type: "${date.type}", constraints: { nullable: false } }
+              - column: { name: effective_to, type: "${date.type}" }
+              - column: { name: artifact_reference, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: disclosure_version, indexName: uq_dv_product_kind_label, unique: true, columns: [ { column: { name: product_id } }, { column: { name: disclosure_kind } }, { column: { name: version_label } } ] }
+        - createIndex: { tableName: disclosure_version, indexName: ix_dv_product, columns: [ { column: { name: product_id } } ] }
+
+  # requirement: FR-006 (complete ordered disclosure set required by a terms version)
+  - changeSet:
+      id: 0001-product-terms-disclosure
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: product_terms_disclosure
+            columns:
+              - column: { name: id, type: "${uuid.type}", constraints: { primaryKey: true, nullable: false } }
+              - column: { name: terms_version_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ptd_terms, references: product_terms_version(id) } }
+              - column: { name: disclosure_version_id, type: "${uuid.type}", constraints: { nullable: false, foreignKeyName: fk_ptd_disclosure, references: disclosure_version(id) } }
+              - column: { name: display_order, type: integer, constraints: { nullable: false } }
+              - column: { name: is_required, type: boolean, constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
+        - createIndex: { tableName: product_terms_disclosure, indexName: uq_ptd_terms_disclosure, unique: true, columns: [ { column: { name: terms_version_id } }, { column: { name: disclosure_version_id } } ] }
+        - createIndex: { tableName: product_terms_disclosure, indexName: uq_ptd_terms_order, unique: true, columns: [ { column: { name: terms_version_id } }, { column: { name: display_order } } ] }
+        - createIndex: { tableName: product_terms_disclosure, indexName: ix_ptd_disclosure, columns: [ { column: { name: disclosure_version_id } } ] }
+
+  # requirement: FR-001, FR-002, FR-003, FR-004, FR-005, FR-006 (typed policy and configuration values; unresolved values stay null and PENDING_APPROVAL)
+  - changeSet:
+      id: 0001-policy-setting
+      author: onboarding-design
+      changes:
+        - createTable:
+            tableName: policy_setting
+            columns:
+              - column: { name: policy_key, type: varchar(100), constraints: { primaryKey: true, nullable: false } }
+              - column: { name: value_type, type: varchar(8), constraints: { nullable: false, checkConstraint: "value_type in ('INTEGER','TEXT','BOOLEAN')" } }
+              - column: { name: value_text, type: varchar(500) }
+              - column: { name: approval_status, type: varchar(20), constraints: { nullable: false, checkConstraint: "approval_status in ('SOURCE_STATED','PENDING_APPROVAL','ASSUMPTION') and (approval_status = 'PENDING_APPROVAL' or value_text is not null)" } }
+              - column: { name: description, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: owning_requirement, type: varchar(40), constraints: { nullable: false } }
+              - column: { name: created_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "${timestamp.type}", constraints: { nullable: false } }
+              - column: { name: version, type: bigint, defaultValueNumeric: 0, constraints: { nullable: false } }
